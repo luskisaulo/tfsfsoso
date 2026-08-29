@@ -120,7 +120,7 @@ const stoneTex = canvasTex((ctx, w, h) => {
 }, 200, 200, [5, 5]);
 
 /* ============================================================
-   MATERIALS
+   MATERIALS (palette) - SUA CASA INTACTA
    ============================================================ */
 const MAT = {
   ocre: new THREE.MeshStandardMaterial({ color: '#E2A83B', roughness: 0.85 }),
@@ -612,6 +612,7 @@ function applyRealSkinIfAvailable(characterGroup, fileName) {
     () => { console.log('[skin fallback]', fileName); }
   );
 }
+
 
 const skinSofiaTropical = createMinecraftSkin('sofia_tropical');
 const skinSofiaPrincess = createMinecraftSkin('sofia_princess');
@@ -1356,7 +1357,7 @@ if(soundToggleEl){
 })();
 
 /* ============================================================
-   TITLE / LOADING
+   TITLE / LOADING - GARANTIDO
    ============================================================ */
 const loadingManager = new THREE.LoadingManager();
 loadingManager.onProgress = (url, loaded, total) => {
@@ -1368,12 +1369,14 @@ loadingManager.onLoad = () => {
   if(t) t.classList.remove('hidden');
 };
 
+// FALLBACK GARANTIDO - mesmo se der erro, sai do loading em 1.5s
 setTimeout(() => {
   const loadEl=$('loading'); const titleEl=$('titleScreen');
   if (loadEl && !loadEl.classList.contains('hidden')) {
     loadEl.classList.add('hidden');
     if(titleEl) titleEl.classList.remove('hidden');
     const bar=$('loadbarFill'); if(bar) bar.style.width='100%';
+    console.log('[loading] fallback forçou saída');
   }
 }, 1500);
 
