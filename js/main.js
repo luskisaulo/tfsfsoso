@@ -120,7 +120,7 @@ const stoneTex = canvasTex((ctx, w, h) => {
 }, 200, 200, [5, 5]);
 
 /* ============================================================
-   MATERIALS (palette) - SUA CASA INTACTA
+   MATERIALS
    ============================================================ */
 const MAT = {
   ocre: new THREE.MeshStandardMaterial({ color: '#E2A83B', roughness: 0.85 }),
@@ -440,39 +440,76 @@ seagull(0,14,-60); seagull(6,16,-66); seagull(-8,15,-56);
 rioGroup.userData.seagulls = seagulls;
 
 /* ============================================================
-   BONECO MINECRAFT - SKINS 64x64 CORRIGIDO
+   BONECO MINECRAFT - FIX DEFINITIVO COM 6 MATERIAIS POR CUBO
+   Isso NUNCA distorce, porque cada face é uma textura separada
    ============================================================ */
-function setBoxUVs(geometry, uvMap) {
+
+// helper: pega um canvas a partir de qualquer Texture
+function getSourceCanvas(tex){
+  if(!tex || !tex.image) return null;
+  if(tex.image instanceof HTMLCanvasElement) return tex.image;
+  // Image ou ImageBitmap
+  const w = tex.image.width || 64;
+  const h = tex.image.height || 64;
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const ctx = c.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  try{ ctx.drawImage(tex.image,0,0,w,h); }catch(e){ return null; }
+  return c;
+}
+
+function createFaceMaterials(skinTex, uvMap){
+  const src = getSourceCanvas(skinTex);
+  const mats = [];
   const order = ['right','left','top','bottom','front','back'];
-  const uv = geometry.attributes.uv;
-  for(let i=0;i<6;i++){
-    const key = order[i];
+  for(const key of order){
     const r = uvMap[key];
-    if(!r) continue;
-    let x1,y1,x2,y2;
-    if('x' in r){ x1=r.x; y1=r.y; x2=r.x+r.w; y2=r.y+r.h; }
-    else { x1=r.x1; y1=r.y1; x2=r.x2; y2=r.y2; }
-    const u0 = x1/64, u1 = x2/64, v0 = y1/64, v1 = y2/64;
-    const base = i*4;
-    uv.setXY(base+0, u0, v0);
-    uv.setXY(base+1, u0, v1);
-    uv.setXY(base+2, u1, v1);
-    uv.setXY(base+3, u1, v0);
+    if(!r){
+      mats.push(new THREE.MeshStandardMaterial({transparent:true, opacity:0}));
+      continue;
+    }
+    // se não conseguiu canvas ainda (imagem carregando), usa material temporário com a textura inteira e NearestFilter
+    if(!src){
+      const m = new THREE.MeshStandardMaterial({map: skinTex, transparent:true, alphaTest:0.1, roughness:0.7});
+      m.map.magFilter = THREE.NearestFilter;
+      m.map.minFilter = THREE.NearestFilter;
+      mats.push(m);
+      continue;
+    }
+    const faceCanvas = document.createElement('canvas');
+    faceCanvas.width = r.w;
+    faceCanvas.height = r.h;
+    const ctx = faceCanvas.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    // recorta exatamente o retângulo da skin
+    ctx.drawImage(src, r.x, r.y, r.w, r.h, 0, 0, r.w, r.h);
+    const faceTex = new THREE.CanvasTexture(faceCanvas);
+    faceTex.magFilter = THREE.NearestFilter;
+    faceTex.minFilter = THREE.NearestFilter;
+    faceTex.colorSpace = THREE.SRGBColorSpace;
+    faceTex.flipY = false;
+    mats.push(new THREE.MeshStandardMaterial({map: faceTex, transparent:true, alphaTest:0.1, roughness:0.7, metalness:0.05}));
   }
-  uv.needsUpdate = true;
+  return mats;
 }
 
 function createMinecraftSkin(type){
-  const size=64;
-  const c=document.createElement('canvas'); c.width=size; c.height=size;
+  const c=document.createElement('canvas'); c.width=64; c.height=64;
   const ctx=c.getContext('2d');
-  ctx.clearRect(0,0,size,size);
+  ctx.clearRect(0,0,64,64);
+  ctx.imageSmoothingEnabled=false;
   if(type==='sofia_tropical'){
+    // cabeça pele
     ctx.fillStyle='#f5c9a3'; ctx.fillRect(0,8,32,8); ctx.fillRect(8,0,16,8);
-    ctx.fillStyle='#8a4a2a'; ctx.fillRect(8,0,8,8);
+    // cabelo
+    ctx.fillStyle='#8a4a2a'; ctx.fillRect(8,0,8,8); ctx.fillRect(0,0,24,8);
     ctx.fillStyle='#e8c86a'; ctx.fillRect(0,8,8,8); ctx.fillRect(16,8,8,8);
+    // corpo rosa
     ctx.fillStyle='#ff7eb0'; ctx.fillRect(16,20,24,12); ctx.fillRect(20,16,16,4);
+    // pernas jeans
     ctx.fillStyle='#6fa8dc'; ctx.fillRect(0,20,16,12); ctx.fillRect(4,16,8,4); ctx.fillRect(16,52,16,12); ctx.fillRect(20,48,8,4);
+    // braços pele
     ctx.fillStyle='#f5c9a3'; ctx.fillRect(40,20,16,12); ctx.fillRect(44,16,8,4); ctx.fillRect(32,52,16,12); ctx.fillRect(36,48,8,4);
   } else if(type==='sofia_princess'){
     ctx.fillStyle='#f5c9a3'; ctx.fillRect(0,8,32,8); ctx.fillRect(8,0,16,8);
@@ -483,83 +520,52 @@ function createMinecraftSkin(type){
     ctx.fillStyle='#f5c9a3'; ctx.fillRect(40,20,16,12); ctx.fillRect(32,52,16,12);
   } else {
     ctx.fillStyle='#c98a5e'; ctx.fillRect(0,8,32,8); ctx.fillRect(8,0,16,8);
-    ctx.fillStyle='#f4f0e6'; ctx.fillRect(16,20,24,12);
   }
   const tex=new THREE.CanvasTexture(c);
-  tex.magFilter=THREE.NearestFilter; tex.minFilter=THREE.NearestFilter;
-  tex.colorSpace=THREE.SRGBColorSpace; tex.flipY=false;
+  tex.magFilter=THREE.NearestFilter; tex.minFilter=THREE.NearestFilter; tex.colorSpace=THREE.SRGBColorSpace; tex.flipY=false;
   return tex;
 }
 
 function createMinecraftCharacter(skinTex){
   const group=new THREE.Group();
   skinTex.flipY=false;
-  skinTex.magFilter=THREE.NearestFilter;
-  skinTex.minFilter=THREE.NearestFilter;
-  skinTex.colorSpace=THREE.SRGBColorSpace;
 
-  const makeMat = () => new THREE.MeshStandardMaterial({ map: skinTex, transparent:true, alphaTest:0.1, roughness:0.7 });
+  function makeBox(w,h,d, uvMap, pos){
+    const geo = new THREE.BoxGeometry(w,h,d);
+    const mats = createFaceMaterials(skinTex, uvMap);
+    const mesh = new THREE.Mesh(geo, mats);
+    mesh.position.copy(pos);
+    mesh.castShadow=true;
+    mesh.userData.uvMap = uvMap;
+    group.add(mesh);
+    return mesh;
+  }
 
-  const headGeo=new THREE.BoxGeometry(0.4,0.4,0.4);
-  setBoxUVs(headGeo, { right:{x:0,y:8,w:8,h:8}, left:{x:16,y:8,w:8,h:8}, top:{x:8,y:0,w:8,h:8}, bottom:{x:16,y:0,w:8,h:8}, front:{x:8,y:8,w:8,h:8}, back:{x:24,y:8,w:8,h:8} });
-  const head=new THREE.Mesh(headGeo, makeMat()); head.position.y=1.5; head.castShadow=true; group.add(head);
+  const head = makeBox(0.4,0.4,0.4, {right:{x:0,y:8,w:8,h:8}, left:{x:16,y:8,w:8,h:8}, top:{x:8,y:0,w:8,h:8}, bottom:{x:16,y:0,w:8,h:8}, front:{x:8,y:8,w:8,h:8}, back:{x:24,y:8,w:8,h:8}}, new THREE.Vector3(0,1.5,0));
+  const hat = makeBox(0.46,0.46,0.46, {right:{x:32,y:8,w:8,h:8}, left:{x:48,y:8,w:8,h:8}, top:{x:40,y:0,w:8,h:8}, bottom:{x:48,y:0,w:8,h:8}, front:{x:40,y:8,w:8,h:8}, back:{x:56,y:8,w:8,h:8}}, new THREE.Vector3(0,1.5,0));
+  const body = makeBox(0.4,0.6,0.2, {right:{x:16,y:20,w:4,h:12}, left:{x:28,y:20,w:4,h:12}, top:{x:20,y:16,w:8,h:4}, bottom:{x:28,y:16,w:8,h:4}, front:{x:20,y:20,w:8,h:12}, back:{x:32,y:20,w:8,h:12}}, new THREE.Vector3(0,1.0,0));
+  const jacket = makeBox(0.44,0.66,0.24, {right:{x:16,y:36,w:4,h:12}, left:{x:28,y:36,w:4,h:12}, top:{x:20,y:32,w:8,h:4}, bottom:{x:28,y:32,w:8,h:4}, front:{x:20,y:36,w:8,h:12}, back:{x:32,y:36,w:8,h:12}}, new THREE.Vector3(0,1.0,0));
+  const rightArm = makeBox(0.2,0.6,0.2, {right:{x:40,y:20,w:4,h:12}, left:{x:48,y:20,w:4,h:12}, top:{x:44,y:16,w:4,h:4}, bottom:{x:48,y:16,w:4,h:4}, front:{x:44,y:20,w:4,h:12}, back:{x:52,y:20,w:4,h:12}}, new THREE.Vector3(-0.32,1.0,0));
+  const rightSleeve = makeBox(0.24,0.66,0.24, {right:{x:40,y:36,w:4,h:12}, left:{x:48,y:36,w:4,h:12}, top:{x:44,y:32,w:4,h:4}, bottom:{x:48,y:32,w:4,h:4}, front:{x:44,y:36,w:4,h:12}, back:{x:52,y:36,w:4,h:12}}, new THREE.Vector3(-0.32,1.0,0));
+  const leftArm = makeBox(0.2,0.6,0.2, {right:{x:32,y:52,w:4,h:12}, left:{x:40,y:52,w:4,h:12}, top:{x:36,y:48,w:4,h:4}, bottom:{x:40,y:48,w:4,h:4}, front:{x:36,y:52,w:4,h:12}, back:{x:44,y:52,w:4,h:12}}, new THREE.Vector3(0.32,1.0,0));
+  const leftSleeve = makeBox(0.24,0.66,0.24, {right:{x:48,y:52,w:4,h:12}, left:{x:56,y:52,w:4,h:12}, top:{x:52,y:48,w:4,h:4}, bottom:{x:56,y:48,w:4,h:4}, front:{x:52,y:52,w:4,h:12}, back:{x:60,y:52,w:4,h:12}}, new THREE.Vector3(0.32,1.0,0));
+  const rightLeg = makeBox(0.2,0.6,0.2, {right:{x:0,y:20,w:4,h:12}, left:{x:8,y:20,w:4,h:12}, top:{x:4,y:16,w:4,h:4}, bottom:{x:8,y:16,w:4,h:4}, front:{x:4,y:20,w:4,h:12}, back:{x:12,y:20,w:4,h:12}}, new THREE.Vector3(-0.11,0.4,0));
+  const rightPants = makeBox(0.24,0.66,0.24, {right:{x:0,y:36,w:4,h:12}, left:{x:8,y:36,w:4,h:12}, top:{x:4,y:32,w:4,h:4}, bottom:{x:8,y:32,w:4,h:4}, front:{x:4,y:36,w:4,h:12}, back:{x:12,y:36,w:4,h:12}}, new THREE.Vector3(-0.11,0.4,0));
+  const leftLeg = makeBox(0.2,0.6,0.2, {right:{x:16,y:52,w:4,h:12}, left:{x:24,y:52,w:4,h:12}, top:{x:20,y:48,w:4,h:4}, bottom:{x:24,y:48,w:4,h:4}, front:{x:20,y:52,w:4,h:12}, back:{x:28,y:52,w:4,h:12}}, new THREE.Vector3(0.11,0.4,0));
+  const leftPants = makeBox(0.24,0.66,0.24, {right:{x:0,y:52,w:4,h:12}, left:{x:8,y:52,w:4,h:12}, top:{x:4,y:48,w:4,h:4}, bottom:{x:8,y:48,w:4,h:4}, front:{x:4,y:52,w:4,h:12}, back:{x:12,y:52,w:4,h:12}}, new THREE.Vector3(0.11,0.4,0));
 
-  const hatGeo=new THREE.BoxGeometry(0.46,0.46,0.46);
-  setBoxUVs(hatGeo, { right:{x:32,y:8,w:8,h:8}, left:{x:48,y:8,w:8,h:8}, top:{x:40,y:0,w:8,h:8}, bottom:{x:48,y:0,w:8,h:8}, front:{x:40,y:8,w:8,h:8}, back:{x:56,y:8,w:8,h:8} });
-  const hat=new THREE.Mesh(hatGeo, makeMat()); hat.position.copy(head.position); group.add(hat);
-
-  const bodyGeo=new THREE.BoxGeometry(0.4,0.6,0.2);
-  setBoxUVs(bodyGeo, { right:{x:16,y:20,w:4,h:12}, left:{x:28,y:20,w:4,h:12}, top:{x:20,y:16,w:8,h:4}, bottom:{x:28,y:16,w:8,h:4}, front:{x:20,y:20,w:8,h:12}, back:{x:32,y:20,w:8,h:12} });
-  const body=new THREE.Mesh(bodyGeo, makeMat()); body.position.y=1.0; body.castShadow=true; group.add(body);
-
-  const jacketGeo=new THREE.BoxGeometry(0.44,0.66,0.24);
-  setBoxUVs(jacketGeo, { right:{x:16,y:36,w:4,h:12}, left:{x:28,y:36,w:4,h:12}, top:{x:20,y:32,w:8,h:4}, bottom:{x:28,y:32,w:8,h:4}, front:{x:20,y:36,w:8,h:12}, back:{x:32,y:36,w:8,h:12} });
-  const jacket=new THREE.Mesh(jacketGeo, makeMat()); jacket.position.copy(body.position); group.add(jacket);
-
-  const rArmGeo=new THREE.BoxGeometry(0.2,0.6,0.2);
-  setBoxUVs(rArmGeo, { right:{x:40,y:20,w:4,h:12}, left:{x:48,y:20,w:4,h:12}, top:{x:44,y:16,w:4,h:4}, bottom:{x:48,y:16,w:4,h:4}, front:{x:44,y:20,w:4,h:12}, back:{x:52,y:20,w:4,h:12} });
-  const rightArm=new THREE.Mesh(rArmGeo, makeMat()); rightArm.position.set(-0.32,1.0,0); group.add(rightArm);
-
-  const rSleeveGeo=new THREE.BoxGeometry(0.24,0.66,0.24);
-  setBoxUVs(rSleeveGeo, { right:{x:40,y:36,w:4,h:12}, left:{x:48,y:36,w:4,h:12}, top:{x:44,y:32,w:4,h:4}, bottom:{x:48,y:32,w:4,h:4}, front:{x:44,y:36,w:4,h:12}, back:{x:52,y:36,w:4,h:12} });
-  const rightSleeve=new THREE.Mesh(rSleeveGeo, makeMat()); rightSleeve.position.copy(rightArm.position); group.add(rightSleeve);
-
-  const lArmGeo=new THREE.BoxGeometry(0.2,0.6,0.2);
-  setBoxUVs(lArmGeo, { right:{x:32,y:52,w:4,h:12}, left:{x:40,y:52,w:4,h:12}, top:{x:36,y:48,w:4,h:4}, bottom:{x:40,y:48,w:4,h:4}, front:{x:36,y:52,w:4,h:12}, back:{x:44,y:52,w:4,h:12} });
-  const leftArm=new THREE.Mesh(lArmGeo, makeMat()); leftArm.position.set(0.32,1.0,0); group.add(leftArm);
-
-  const lSleeveGeo=new THREE.BoxGeometry(0.24,0.66,0.24);
-  setBoxUVs(lSleeveGeo, { right:{x:48,y:52,w:4,h:12}, left:{x:56,y:52,w:4,h:12}, top:{x:52,y:48,w:4,h:4}, bottom:{x:56,y:48,w:4,h:4}, front:{x:52,y:52,w:4,h:12}, back:{x:60,y:52,w:4,h:12} });
-  const leftSleeve=new THREE.Mesh(lSleeveGeo, makeMat()); leftSleeve.position.copy(leftArm.position); group.add(leftSleeve);
-
-  const rLegGeo=new THREE.BoxGeometry(0.2,0.6,0.2);
-  setBoxUVs(rLegGeo, { right:{x:0,y:20,w:4,h:12}, left:{x:8,y:20,w:4,h:12}, top:{x:4,y:16,w:4,h:4}, bottom:{x:8,y:16,w:4,h:4}, front:{x:4,y:20,w:4,h:12}, back:{x:12,y:20,w:4,h:12} });
-  const rightLeg=new THREE.Mesh(rLegGeo, makeMat()); rightLeg.position.set(-0.11,0.4,0); group.add(rightLeg);
-
-  const rPantsGeo=new THREE.BoxGeometry(0.24,0.66,0.24);
-  setBoxUVs(rPantsGeo, { right:{x:0,y:36,w:4,h:12}, left:{x:8,y:36,w:4,h:12}, top:{x:4,y:32,w:4,h:4}, bottom:{x:8,y:32,w:4,h:4}, front:{x:4,y:36,w:4,h:12}, back:{x:12,y:36,w:4,h:12} });
-  const rightPants=new THREE.Mesh(rPantsGeo, makeMat()); rightPants.position.copy(rightLeg.position); group.add(rightPants);
-
-  const lLegGeo=new THREE.BoxGeometry(0.2,0.6,0.2);
-  setBoxUVs(lLegGeo, { right:{x:16,y:52,w:4,h:12}, left:{x:24,y:52,w:4,h:12}, top:{x:20,y:48,w:4,h:4}, bottom:{x:24,y:48,w:4,h:4}, front:{x:20,y:52,w:4,h:12}, back:{x:28,y:52,w:4,h:12} });
-  const leftLeg=new THREE.Mesh(lLegGeo, makeMat()); leftLeg.position.set(0.11,0.4,0); group.add(leftLeg);
-
-  const lPantsGeo=new THREE.BoxGeometry(0.24,0.66,0.24);
-  setBoxUVs(lPantsGeo, { right:{x:0,y:52,w:4,h:12}, left:{x:8,y:52,w:4,h:12}, top:{x:4,y:48,w:4,h:4}, bottom:{x:8,y:48,w:4,h:4}, front:{x:4,y:52,w:4,h:12}, back:{x:12,y:52,w:4,h:12} });
-  const leftPants=new THREE.Mesh(lPantsGeo, makeMat()); leftPants.position.copy(leftLeg.position); group.add(leftPants);
-
-  group.userData.material = makeMat(); group.userData.material.map = skinTex;
   group.userData.head=head; group.userData.body=body;
   group.userData.leftArm=leftArm; group.userData.rightArm=rightArm;
   group.userData.leftLeg=leftLeg; group.userData.rightLeg=rightLeg;
   group.userData.leftArmSleeve=leftSleeve; group.userData.rightArmSleeve=rightSleeve;
   group.userData.leftLegPants=leftPants; group.userData.rightLegPants=rightPants;
+  group.userData.jacket=jacket; group.userData.hat=hat;
+  group.userData.allBoxes = [head,hat,body,jacket,rightArm,rightSleeve,leftArm,leftSleeve,rightLeg,rightPants,leftLeg,leftPants];
   return group;
 }
 
-// LOADER SEPARADO - NÃO USA O LOADING MANAGER PRA NÃO TRAVAR O INICIO
 const SPRITE_BASE = 'assets/sprites/skins/';
-const skinTextureLoader = new THREE.TextureLoader(); // SEM loadingManager!
+const skinLoader = new THREE.TextureLoader();
 
 function applyTextureToCharacter(characterGroup, newTex){
   newTex.flipY=false;
@@ -567,20 +573,25 @@ function applyTextureToCharacter(characterGroup, newTex){
   newTex.minFilter=THREE.NearestFilter;
   newTex.colorSpace=THREE.SRGBColorSpace;
   newTex.needsUpdate=true;
-  characterGroup.traverse((o)=>{
-    if(o.isMesh && o.material && o.material.map){
-      o.material.map = newTex;
-      o.material.needsUpdate=true;
+  // recria todos os materiais de face a partir da nova textura
+  for(const mesh of characterGroup.userData.allBoxes || []){
+    if(mesh.userData.uvMap){
+      const newMats = createFaceMaterials(newTex, mesh.userData.uvMap);
+      mesh.material = newMats;
     }
-  });
+  }
 }
 
 function applyRealSkinIfAvailable(characterGroup, fileName) {
-  skinTextureLoader.load(
+  skinLoader.load(
     SPRITE_BASE + fileName,
-    (tex) => { applyTextureToCharacter(characterGroup, tex); console.log('[skin ok]', fileName); },
+    (tex) => {
+      tex.flipY=false;
+      applyTextureToCharacter(characterGroup, tex);
+      console.log('[skin OK]', fileName);
+    },
     undefined,
-    () => { console.log('[skin fallback mantido]', fileName); }
+    () => { console.log('[skin fallback]', fileName); }
   );
 }
 
@@ -1327,7 +1338,7 @@ if(soundToggleEl){
 })();
 
 /* ============================================================
-   TITLE / LOADING - GARANTIDO
+   TITLE / LOADING
    ============================================================ */
 const loadingManager = new THREE.LoadingManager();
 loadingManager.onProgress = (url, loaded, total) => {
@@ -1339,14 +1350,12 @@ loadingManager.onLoad = () => {
   if(t) t.classList.remove('hidden');
 };
 
-// FALLBACK GARANTIDO - mesmo se der erro, sai do loading em 1.5s
 setTimeout(() => {
   const loadEl=$('loading'); const titleEl=$('titleScreen');
   if (loadEl && !loadEl.classList.contains('hidden')) {
     loadEl.classList.add('hidden');
     if(titleEl) titleEl.classList.remove('hidden');
     const bar=$('loadbarFill'); if(bar) bar.style.width='100%';
-    console.log('[loading] fallback forçou saída');
   }
 }, 1500);
 
