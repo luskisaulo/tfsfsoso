@@ -327,34 +327,27 @@ cyl(0.05, 0.05, 0.75, MAT.ferro, 0, 0.4, -19);
 });
 box(ZONE.sala.x1 - ZONE.sala.x0 - 3, 0.06, 0.5, MAT.dourado, 0, 0.02, ZONE.sala.z0 + 0.1);
 
-
 /* ============================================================
-   NOVO: CENÁRIO CARIOCA ULTRA COMPLETO - RUA, BONDINHO, PÃO, SOL, PRAIA
+   CENÁRIO CARIOCA ULTRA COMPLETO - RUA, BONDINHO, PÃO, SOL, PRAIA
    ============================================================ */
 const rioGroup = new THREE.Group();
 world.add(rioGroup);
 
-// Chão gigante mata atlântica
 const bigGround = new THREE.Mesh(new THREE.PlaneGeometry(500,500), new THREE.MeshStandardMaterial({color:'#1d4a2e', roughness:1}));
 bigGround.rotation.x=-Math.PI/2; bigGround.position.y=-0.35; bigGround.receiveShadow=true;
 rioGroup.add(bigGround);
 
-// Rua de Santa Teresa descendo - paralelepípedo bem visível
-// IMPORTANTE: a casa ocupa x:[-7.2,7.2] e z:[-23.5,19] (varanda é o cômodo mais "de fora", com z0=-23.5).
-// A rua/trilho/bondinho ficam TODOS além de z=-23.5 (visíveis a partir da varanda, sem cruzar dentro da casa).
-const RUA_Z_CENTRO = -78; // centro da rua, bem além da varanda
-const RUA_Z_METADE = 45;  // metade do comprimento da rua
+const RUA_Z_CENTRO = -78;
+const RUA_Z_METADE = 45;
 const streetMat = new THREE.MeshStandardMaterial({color:'#6a6a6a', roughness:0.95});
 const street = new THREE.Mesh(new THREE.PlaneGeometry(10, RUA_Z_METADE * 2), streetMat);
 street.rotation.x=-Math.PI/2; street.position.set(0,-0.28,RUA_Z_CENTRO); street.receiveShadow=true;
 rioGroup.add(street);
-// Trilhos do bondinho de Santa Teresa (2 trilhos)
 const railMat = new THREE.MeshStandardMaterial({color:'#2a2a2a', metalness:0.7, roughness:0.3});
 for(let side of [-1.4,1.4]){
   const rail = new THREE.Mesh(new THREE.BoxGeometry(0.22,0.12,RUA_Z_METADE * 2), railMat);
   rail.position.set(side,-0.22,RUA_Z_CENTRO); rioGroup.add(rail);
 }
-// Bondinho de Santa Teresa - TRAM que anda na rua (não é o do Pão de Açúcar)
 const tramGroup = new THREE.Group();
 const tramBase = new THREE.Mesh(new THREE.BoxGeometry(1.8,1.0,3.2), new THREE.MeshStandardMaterial({color:'#ffcc00'}));
 tramBase.position.y=0.6; tramGroup.add(tramBase);
@@ -366,14 +359,12 @@ tramGroup.castShadow=true;
 rioGroup.add(tramGroup);
 rioGroup.userData.tramGroup=tramGroup;
 rioGroup.userData.tramZCentro = RUA_Z_CENTRO;
-rioGroup.userData.tramAmplitude = RUA_Z_METADE - 5; // margem de segurança nas pontas dos trilhos
+rioGroup.userData.tramAmplitude = RUA_Z_METADE - 5;
 
-// Pão de Açúcar - 2 morros icônicos bem detalhados
 const paoMat = new THREE.MeshStandardMaterial({color:'#4a5a6a', roughness:0.8});
 const paoBase = new THREE.Mesh(new THREE.CylinderGeometry(3.2,4.8,5,14), paoMat); paoBase.position.set(22,2.2,-58); paoBase.castShadow=true; rioGroup.add(paoBase);
 const paoTop = new THREE.Mesh(new THREE.SphereGeometry(3.4,20,16,0,Math.PI*2,0,Math.PI*0.6), paoMat); paoTop.position.set(22,6,-58); paoTop.scale.set(1,1.4,1); paoTop.castShadow=true; rioGroup.add(paoTop);
 const urca = new THREE.Mesh(new THREE.ConeGeometry(3.0,4.5,12), paoMat); urca.position.set(16,2,-54); urca.castShadow=true; rioGroup.add(urca);
-// Cabo do bondinho do Pão de Açúcar
 const cableMat = new THREE.MeshStandardMaterial({color:'#1a1a1a'});
 const cableCurve = new THREE.CatmullRomCurve3([ new THREE.Vector3(0,12,-23), new THREE.Vector3(8,20,-38), new THREE.Vector3(15,18,-52), new THREE.Vector3(22,10,-58) ]);
 const cableGeo = new THREE.TubeGeometry(cableCurve, 28, 0.03, 6, false);
@@ -383,26 +374,22 @@ const bondinho1 = new THREE.Mesh(bondinhoGeo, new THREE.MeshStandardMaterial({co
 const bondinho2 = new THREE.Mesh(bondinhoGeo, new THREE.MeshStandardMaterial({color:'#e63946'})); bondinho2.name='bondinho2'; rioGroup.add(bondinho2);
 rioGroup.userData.cableCurve=cableCurve; rioGroup.userData.bondinho1=bondinho1; rioGroup.userData.bondinho2=bondinho2;
 
-// Corcovado + Cristo Redentor
 const greenHillMat = new THREE.MeshStandardMaterial({color:'#1e5a3a', roughness:0.9});
 const corcovado = new THREE.Mesh(new THREE.ConeGeometry(8,10,8), greenHillMat); corcovado.position.set(-24,3.5,-72); corcovado.castShadow=true; rioGroup.add(corcovado);
 const cristoBase = new THREE.Mesh(new THREE.BoxGeometry(0.4,1.5,0.4), new THREE.MeshStandardMaterial({color:'#e8e0d0'})); cristoBase.position.set(-24,10.5,-72); rioGroup.add(cristoBase);
 const cristoBraco = new THREE.Mesh(new THREE.BoxGeometry(2.0,0.25,0.25), new THREE.MeshStandardMaterial({color:'#e8e0d0'})); cristoBraco.position.set(-24,11.2,-72); rioGroup.add(cristoBraco);
 
-// Praia + Areia + Mar da Baía de Guanabara
 const sandMat = new THREE.MeshStandardMaterial({color:'#e8d5a8', roughness:1});
 const sand = new THREE.Mesh(new THREE.PlaneGeometry(120,20), sandMat); sand.rotation.x=-Math.PI/2; sand.position.set(10,-0.4,-68); rioGroup.add(sand);
 const waterMat = new THREE.MeshStandardMaterial({color:'#1a6a8a', roughness:0.1, metalness:0.2, transparent:true, opacity:0.85});
 const water = new THREE.Mesh(new THREE.PlaneGeometry(300,120), waterMat); water.rotation.x=-Math.PI/2; water.position.set(20,-0.45,-85); rioGroup.add(water);
 
-// Sol 3D bem visível + brilho
 const sunMesh = new THREE.Mesh(new THREE.SphereGeometry(3.0,20,16), new THREE.MeshBasicMaterial({color:'#ffaa33'}));
 sunMesh.position.set(-28,28,-50); rioGroup.add(sunMesh);
 const sunGlow = new THREE.Mesh(new THREE.SphereGeometry(5.0,16,12), new THREE.MeshBasicMaterial({color:'#ffcc66', transparent:true, opacity:0.25}));
 sunGlow.position.copy(sunMesh.position); rioGroup.add(sunGlow);
 const sunLight = new THREE.PointLight('#ffb852', 2, 80); sunLight.position.copy(sunMesh.position); rioGroup.add(sunLight);
 
-// Casinhas coloridas de Santa Teresa ao redor (mais)
 const houseColors = ['#E2A83B','#D6488C','#1B4D6B','#B85A3C','#1E6B4F','#f4ede0','#ff7eb0'];
 for(let i=0;i<28;i++){
   const col = houseColors[Math.floor(Math.random()*houseColors.length)];
@@ -415,7 +402,6 @@ for(let i=0;i<28;i++){
   const roof=new THREE.Mesh(new THREE.ConeGeometry(w*0.7,0.6,4), new THREE.MeshStandardMaterial({color:'#8a4a3a'})); roof.position.set(x,h-0.05,z); roof.rotation.y=Math.PI/4; rioGroup.add(roof);
 }
 
-// Palmeiras tropicais
 function palm(x,z,s=1){
   const trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.08*s,0.12*s,2.8*s,8), new THREE.MeshStandardMaterial({color:'#5a3a2a'}));
   trunk.position.set(x,1.4*s-0.3,z); trunk.castShadow=true; rioGroup.add(trunk);
@@ -429,7 +415,6 @@ for(let i=0;i<18;i++){
   palm(Math.cos(ang)*rad, Math.sin(ang)*rad-8, 0.9+Math.random()*0.6);
 }
 
-// Guarda-sóis coloridos na areia (estilo praia carioca)
 const umbrellaColors = ['#e63946','#f4a261','#2e7d4f','#1B4D6B','#ffcc00'];
 function beachUmbrella(x,z){
   const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.035,1.6,6), new THREE.MeshStandardMaterial({color:'#e8e0d0'}));
@@ -440,7 +425,6 @@ function beachUmbrella(x,z){
 }
 for(let i=0;i<9;i++) beachUmbrella(-20+i*7+(Math.random()-0.5)*2, -62+(Math.random()-0.5)*4);
 
-// Gaivotas simples sobrevoando o mar
 const seagulls = [];
 function seagull(x,y,z){
   const g=new THREE.Group();
@@ -456,11 +440,33 @@ seagull(0,14,-60); seagull(6,16,-66); seagull(-8,15,-56);
 rioGroup.userData.seagulls = seagulls;
 
 /* ============================================================
-   BONECO MINECRAFT - SKIN TROCÁVEL - VOCÊ FAZ A SKIN
+   BONECO MINECRAFT - SKINS 64x64 OFICIAIS - CORRIGIDO 100%
    ============================================================ */
 
-// Cria textura de skin tipo Minecraft 64x64 - VOCÊ PODE TROCAR POR PNG DEPOIS
-// Layout simples: cabeça 8x8, torso 8x12, braços 4x12, pernas 4x12
+// IMPORTANTE: ordem do Three BoxGeometry = +X(right), -X(left), +Y(top), -Y(bottom), +Z(front), -Z(back)
+function setBoxUVs(geometry, uvMap) {
+  const order = ['right','left','top','bottom','front','back'];
+  const uv = geometry.attributes.uv;
+  for(let i=0;i<6;i++){
+    const key = order[i];
+    const r = uvMap[key];
+    if(!r) continue;
+    let x1,y1,x2,y2;
+    if('x' in r){ x1=r.x; y1=r.y; x2=r.x+r.w; y2=r.y+r.h; }
+    else { x1=r.x1; y1=r.y1; x2=r.x2; y2=r.y2; }
+    const u0 = x1/64;
+    const u1 = x2/64;
+    const v0 = y1/64; // flipY = false
+    const v1 = y2/64;
+    const base = i*4;
+    uv.setXY(base+0, u0, v0);
+    uv.setXY(base+1, u0, v1);
+    uv.setXY(base+2, u1, v1);
+    uv.setXY(base+3, u1, v0);
+  }
+  uv.needsUpdate = true;
+}
+
 function createMinecraftSkin(type){
   const size=64;
   const c=document.createElement('canvas'); c.width=size; c.height=size;
@@ -468,109 +474,222 @@ function createMinecraftSkin(type){
   ctx.clearRect(0,0,size,size);
   
   if(type==='sofia_tropical'){
-    // Face pele #f5c9a3
-    ctx.fillStyle='#f5c9a3'; ctx.fillRect(8,8,8,8);
-    // Cabelo castanho topo #8a4a2a + pontas loiras #e8c86a ombré
-    ctx.fillStyle='#8a4a2a'; ctx.fillRect(8,0,8,8); ctx.fillRect(0,0,8,8); ctx.fillRect(16,0,8,8);
-    ctx.fillStyle='#e8c86a'; ctx.fillRect(0,8,8,8); ctx.fillRect(16,8,8,8);
-    // Torso top rosa #ff7eb0
-    ctx.fillStyle='#ff7eb0'; ctx.fillRect(20,20,8,12);
-    // Shorts jeans #6fa8dc
-    ctx.fillStyle='#6fa8dc'; ctx.fillRect(20,32,8,4); ctx.fillRect(4,32,4,4); ctx.fillRect(12,32,4,4);
-    // Braços e pernas pele
-    ctx.fillStyle='#f5c9a3'; ctx.fillRect(44,20,4,12); ctx.fillRect(36,20,4,12); ctx.fillRect(4,20,4,12); ctx.fillRect(12,20,4,12);
+    ctx.fillStyle='#f5c9a3';
+    ctx.fillRect(0,8,32,8); // head sides row
+    ctx.fillRect(8,0,16,8); // head top/bottom
+    ctx.fillStyle='#8a4a2a';
+    ctx.fillRect(8,0,8,8); ctx.fillRect(0,0,8,8); ctx.fillRect(16,0,8,8);
+    ctx.fillStyle='#e8c86a';
+    ctx.fillRect(0,8,8,8); ctx.fillRect(16,8,8,8);
+    ctx.fillStyle='#ff7eb0';
+    ctx.fillRect(16,20,24,12); // torso front/back/sides
+    ctx.fillRect(20,16,16,4); // torso top/bottom
+    ctx.fillStyle='#6fa8dc';
+    ctx.fillRect(0,20,16,12); // right leg
+    ctx.fillRect(4,16,8,4);
+    ctx.fillRect(16,52,16,12); // left leg
+    ctx.fillRect(20,48,8,4);
+    ctx.fillStyle='#f5c9a3';
+    ctx.fillRect(40,20,16,12); // right arm
+    ctx.fillRect(44,16,8,4);
+    ctx.fillRect(32,52,16,12); // left arm
+    ctx.fillRect(36,48,8,4);
   } else if(type==='sofia_princess'){
-    ctx.fillStyle='#f5c9a3'; ctx.fillRect(8,8,8,8);
-    ctx.fillStyle='#8a4a2a'; ctx.fillRect(8,0,8,8); ctx.fillRect(0,0,8,8); ctx.fillRect(16,0,8,8);
-    ctx.fillStyle='#e8c86a'; ctx.fillRect(0,8,8,8); ctx.fillRect(16,8,8,8);
-    ctx.fillStyle='#ffd700'; ctx.fillRect(8,0,8,2); // tiara
-    // Vestido branco #fffaf0 + dourado #E8C468
-    ctx.fillStyle='#fffaf0'; ctx.fillRect(20,20,8,20);
-    ctx.fillStyle='#E8C468'; ctx.fillRect(20,36,8,2);
-    ctx.fillStyle='#f5c9a3'; ctx.fillRect(44,20,4,6); ctx.fillRect(36,20,4,6);
+    ctx.fillStyle='#f5c9a3';
+    ctx.fillRect(0,8,32,8); ctx.fillRect(8,0,16,8);
+    ctx.fillStyle='#8a4a2a'; ctx.fillRect(8,0,8,8);
+    ctx.fillStyle='#ffd700'; ctx.fillRect(8,0,8,2);
+    ctx.fillStyle='#fffaf0';
+    ctx.fillRect(16,20,24,12); ctx.fillRect(20,16,16,4);
+    ctx.fillRect(0,20,16,12); ctx.fillRect(16,52,16,12);
+    ctx.fillStyle='#E8C468'; ctx.fillRect(20,36,8,4); ctx.fillRect(16,36,24,12);
+    ctx.fillStyle='#f5c9a3'; ctx.fillRect(40,20,16,12); ctx.fillRect(32,52,16,12);
   } else if(type==='lucas_formal'){
-    ctx.fillStyle='#c98a5e'; ctx.fillRect(8,8,8,8);
+    ctx.fillStyle='#c98a5e'; ctx.fillRect(0,8,32,8); ctx.fillRect(8,0,16,8);
     ctx.fillStyle='#3a2818'; ctx.fillRect(8,0,8,8);
-    ctx.fillStyle='#1B4D6B'; ctx.fillRect(20,20,8,12); // camisa azul
-    ctx.fillStyle='#2b3550'; ctx.fillRect(4,20,12,12);
-    ctx.fillStyle='#c98a5e'; ctx.fillRect(44,20,4,12); ctx.fillRect(36,20,4,12);
+    ctx.fillStyle='#1B4D6B'; ctx.fillRect(16,20,24,12); ctx.fillRect(20,16,16,4);
+    ctx.fillStyle='#2b3550'; ctx.fillRect(0,20,16,12); ctx.fillRect(16,52,16,12);
+    ctx.fillStyle='#c98a5e'; ctx.fillRect(40,20,16,12); ctx.fillRect(32,52,16,12);
   } else if(type==='lucas'){
-    ctx.fillStyle='#c98a5e'; ctx.fillRect(8,8,8,8);
+    ctx.fillStyle='#c98a5e'; ctx.fillRect(0,8,32,8); ctx.fillRect(8,0,16,8);
     ctx.fillStyle='#3a2818'; ctx.fillRect(8,0,8,8);
-    ctx.fillStyle='#f4f0e6'; ctx.fillRect(20,20,8,12);
-    ctx.fillStyle='#2b3550'; ctx.fillRect(4,20,12,12);
-    ctx.fillStyle='#c98a5e'; ctx.fillRect(44,20,4,12); ctx.fillRect(36,20,4,12);
+    ctx.fillStyle='#f4f0e6'; ctx.fillRect(16,20,24,12); ctx.fillRect(20,16,16,4);
+    ctx.fillStyle='#2b3550'; ctx.fillRect(0,20,16,12); ctx.fillRect(16,52,16,12);
+    ctx.fillStyle='#c98a5e'; ctx.fillRect(40,20,16,12); ctx.fillRect(32,52,16,12);
   }
   const tex=new THREE.CanvasTexture(c);
   tex.magFilter=THREE.NearestFilter; tex.minFilter=THREE.NearestFilter;
   tex.colorSpace=THREE.SRGBColorSpace;
+  tex.flipY=false;
   return tex;
 }
 
-// Cria boneco estilo Minecraft com 6 cubos - SKIN TROCÁVEL
+// CRIA BONECO MINECRAFT CORRETO - 12 CUBOS COM UV OFICIAL
 function createMinecraftCharacter(skinTex){
   const group=new THREE.Group();
-  const mat=new THREE.MeshStandardMaterial({map:skinTex});
-  mat.map.magFilter=THREE.NearestFilter;
-  group.userData.material = mat; // guardado pra permitir trocar a skin depois (ver loadSkin/assets/sprites)
-  
+  skinTex.flipY=false;
+  skinTex.magFilter=THREE.NearestFilter;
+  skinTex.minFilter=THREE.NearestFilter;
+  skinTex.colorSpace=THREE.SRGBColorSpace;
+
+  const makeMat = () => new THREE.MeshStandardMaterial({ map: skinTex, transparent:true, alphaTest:0.1, roughness:0.7, metalness:0.05 });
+
+  // --- CABEÇA ---
   const headGeo=new THREE.BoxGeometry(0.4,0.4,0.4);
-  const head=new THREE.Mesh(headGeo, mat); head.position.y=1.5; head.castShadow=true; group.add(head); group.userData.head=head;
-  
+  setBoxUVs(headGeo, {
+    right:{x:0,y:8,w:8,h:8}, left:{x:16,y:8,w:8,h:8},
+    top:{x:8,y:0,w:8,h:8}, bottom:{x:16,y:0,w:8,h:8},
+    front:{x:8,y:8,w:8,h:8}, back:{x:24,y:8,w:8,h:8}
+  });
+  const head=new THREE.Mesh(headGeo, makeMat()); head.position.y=1.5; head.castShadow=true; group.add(head);
+
+  const hatGeo=new THREE.BoxGeometry(0.46,0.46,0.46);
+  setBoxUVs(hatGeo, {
+    right:{x:32,y:8,w:8,h:8}, left:{x:48,y:8,w:8,h:8},
+    top:{x:40,y:0,w:8,h:8}, bottom:{x:48,y:0,w:8,h:8},
+    front:{x:40,y:8,w:8,h:8}, back:{x:56,y:8,w:8,h:8}
+  });
+  const hat=new THREE.Mesh(hatGeo, makeMat()); hat.position.copy(head.position); hat.castShadow=true; group.add(hat);
+
+  // --- TORSO ---
   const bodyGeo=new THREE.BoxGeometry(0.4,0.6,0.2);
-  const body=new THREE.Mesh(bodyGeo, mat); body.position.y=1.0; body.castShadow=true; group.add(body); group.userData.body=body;
-  
-  const armGeo=new THREE.BoxGeometry(0.13,0.6,0.13);
-  const leftArm=new THREE.Mesh(armGeo, mat); leftArm.position.set(-0.27,1.0,0); leftArm.castShadow=true; group.add(leftArm);
-  const rightArm=new THREE.Mesh(armGeo, mat); rightArm.position.set(0.27,1.0,0); rightArm.castShadow=true; group.add(rightArm);
-  group.userData.leftArm=leftArm; group.userData.rightArm=rightArm;
-  
-  const legGeo=new THREE.BoxGeometry(0.15,0.6,0.15);
-  const leftLeg=new THREE.Mesh(legGeo, mat); leftLeg.position.set(-0.1,0.4,0); leftLeg.castShadow=true; group.add(leftLeg);
-  const rightLeg=new THREE.Mesh(legGeo, mat); rightLeg.position.set(0.1,0.4,0); rightLeg.castShadow=true; group.add(rightLeg);
-  group.userData.leftLeg=leftLeg; group.userData.rightLeg=rightLeg;
-  
+  setBoxUVs(bodyGeo, {
+    right:{x:16,y:20,w:4,h:12}, left:{x:28,y:20,w:4,h:12},
+    top:{x:20,y:16,w:8,h:4}, bottom:{x:28,y:16,w:8,h:4},
+    front:{x:20,y:20,w:8,h:12}, back:{x:32,y:20,w:8,h:12}
+  });
+  const body=new THREE.Mesh(bodyGeo, makeMat()); body.position.y=1.0; body.castShadow=true; group.add(body);
+
+  const jacketGeo=new THREE.BoxGeometry(0.44,0.66,0.24);
+  setBoxUVs(jacketGeo, {
+    right:{x:16,y:36,w:4,h:12}, left:{x:28,y:36,w:4,h:12},
+    top:{x:20,y:32,w:8,h:4}, bottom:{x:28,y:32,w:8,h:4},
+    front:{x:20,y:36,w:8,h:12}, back:{x:32,y:36,w:8,h:12}
+  });
+  const jacket=new THREE.Mesh(jacketGeo, makeMat()); jacket.position.copy(body.position); jacket.castShadow=true; group.add(jacket);
+
+  // --- BRAÇO DIREITO (seu lado direito = -X do boneco) ---
+  const rArmGeo=new THREE.BoxGeometry(0.2,0.6,0.2);
+  setBoxUVs(rArmGeo, {
+    right:{x:40,y:20,w:4,h:12}, left:{x:48,y:20,w:4,h:12},
+    top:{x:44,y:16,w:4,h:4}, bottom:{x:48,y:16,w:4,h:4},
+    front:{x:44,y:20,w:4,h:12}, back:{x:52,y:20,w:4,h:12}
+  });
+  const rightArm=new THREE.Mesh(rArmGeo, makeMat()); rightArm.position.set(-0.32,1.0,0); rightArm.castShadow=true; group.add(rightArm);
+
+  const rSleeveGeo=new THREE.BoxGeometry(0.24,0.66,0.24);
+  setBoxUVs(rSleeveGeo, {
+    right:{x:40,y:36,w:4,h:12}, left:{x:48,y:36,w:4,h:12},
+    top:{x:44,y:32,w:4,h:4}, bottom:{x:48,y:32,w:4,h:4},
+    front:{x:44,y:36,w:4,h:12}, back:{x:52,y:36,w:4,h:12}
+  });
+  const rightSleeve=new THREE.Mesh(rSleeveGeo, makeMat()); rightSleeve.position.copy(rightArm.position); rightSleeve.castShadow=true; group.add(rightSleeve);
+
+  // --- BRAÇO ESQUERDO ---
+  const lArmGeo=new THREE.BoxGeometry(0.2,0.6,0.2);
+  setBoxUVs(lArmGeo, {
+    right:{x:32,y:52,w:4,h:12}, left:{x:40,y:52,w:4,h:12},
+    top:{x:36,y:48,w:4,h:4}, bottom:{x:40,y:48,w:4,h:4},
+    front:{x:36,y:52,w:4,h:12}, back:{x:44,y:52,w:4,h:12}
+  });
+  const leftArm=new THREE.Mesh(lArmGeo, makeMat()); leftArm.position.set(0.32,1.0,0); leftArm.castShadow=true; group.add(leftArm);
+
+  const lSleeveGeo=new THREE.BoxGeometry(0.24,0.66,0.24);
+  setBoxUVs(lSleeveGeo, {
+    right:{x:48,y:52,w:4,h:12}, left:{x:56,y:52,w:4,h:12},
+    top:{x:52,y:48,w:4,h:4}, bottom:{x:56,y:48,w:4,h:4},
+    front:{x:52,y:52,w:4,h:12}, back:{x:60,y:52,w:4,h:12}
+  });
+  const leftSleeve=new THREE.Mesh(lSleeveGeo, makeMat()); leftSleeve.position.copy(leftArm.position); leftSleeve.castShadow=true; group.add(leftSleeve);
+
+  // --- PERNA DIREITA ---
+  const rLegGeo=new THREE.BoxGeometry(0.2,0.6,0.2);
+  setBoxUVs(rLegGeo, {
+    right:{x:0,y:20,w:4,h:12}, left:{x:8,y:20,w:4,h:12},
+    top:{x:4,y:16,w:4,h:4}, bottom:{x:8,y:16,w:4,h:4},
+    front:{x:4,y:20,w:4,h:12}, back:{x:12,y:20,w:4,h:12}
+  });
+  const rightLeg=new THREE.Mesh(rLegGeo, makeMat()); rightLeg.position.set(-0.11,0.4,0); rightLeg.castShadow=true; group.add(rightLeg);
+
+  const rPantsGeo=new THREE.BoxGeometry(0.24,0.66,0.24);
+  setBoxUVs(rPantsGeo, {
+    right:{x:0,y:36,w:4,h:12}, left:{x:8,y:36,w:4,h:12},
+    top:{x:4,y:32,w:4,h:4}, bottom:{x:8,y:32,w:4,h:4},
+    front:{x:4,y:36,w:4,h:12}, back:{x:12,y:36,w:4,h:12}
+  });
+  const rightPants=new THREE.Mesh(rPantsGeo, makeMat()); rightPants.position.copy(rightLeg.position); rightPants.castShadow=true; group.add(rightPants);
+
+  // --- PERNA ESQUERDA ---
+  const lLegGeo=new THREE.BoxGeometry(0.2,0.6,0.2);
+  setBoxUVs(lLegGeo, {
+    right:{x:16,y:52,w:4,h:12}, left:{x:24,y:52,w:4,h:12},
+    top:{x:20,y:48,w:4,h:4}, bottom:{x:24,y:48,w:4,h:4},
+    front:{x:20,y:52,w:4,h:12}, back:{x:28,y:52,w:4,h:12}
+  });
+  const leftLeg=new THREE.Mesh(lLegGeo, makeMat()); leftLeg.position.set(0.11,0.4,0); leftLeg.castShadow=true; group.add(leftLeg);
+
+  const lPantsGeo=new THREE.BoxGeometry(0.24,0.66,0.24);
+  setBoxUVs(lPantsGeo, {
+    right:{x:0,y:52,w:4,h:12}, left:{x:8,y:52,w:4,h:12},
+    top:{x:4,y:48,w:4,h:4}, bottom:{x:8,y:48,w:4,h:4},
+    front:{x:4,y:52,w:4,h:12}, back:{x:12,y:52,w:4,h:12}
+  });
+  const leftPants=new THREE.Mesh(lPantsGeo, makeMat()); leftPants.position.copy(leftLeg.position); leftPants.castShadow=true; group.add(leftPants);
+
+  // guarda referencias pra animação e troca de skin
+  const baseMat = makeMat();
+  baseMat.map = skinTex;
+  group.userData.material = baseMat;
+  group.userData.head = head;
+  group.userData.body = body;
+  group.userData.leftArm = leftArm;
+  group.userData.rightArm = rightArm;
+  group.userData.leftLeg = leftLeg;
+  group.userData.rightLeg = rightLeg;
+  group.userData.leftArmSleeve = leftSleeve;
+  group.userData.rightArmSleeve = rightSleeve;
+  group.userData.leftLegPants = leftPants;
+  group.userData.rightLegPants = rightPants;
+  group.userData.jacket = jacket;
+  group.userData.hat = hat;
+
   return group;
 }
 
-/* ============================================================
-   SPRITES OPCIONAIS - assets/sprites/skins/
-   ------------------------------------------------------------
-   Se você quiser usar skins reais (imagem) em vez das geradas por
-   código, só colocar os arquivos PNG 64x64 no formato Minecraft
-   (layout clássico) com ESSES nomes exatos dentro da pasta:
-
-     assets/sprites/skins/sofia_tropical.png
-     assets/sprites/skins/sofia_princess.png
-     assets/sprites/skins/lucas.png
-     assets/sprites/skins/lucas_formal.png
-
-   Se o arquivo existir, ele é usado automaticamente. Se não existir
-   (ou der erro 404), o jogo cai pra skin gerada por código sem
-   quebrar nada — não precisa mexer em mais nada no script.
-   ============================================================ */
 const SPRITE_BASE = 'assets/sprites/skins/';
 const textureLoader = new THREE.TextureLoader();
-// Tenta trocar a skin procedural de um personagem pelo PNG real, se o arquivo existir.
-// Não faz nada (e não quebra nada) se o arquivo não for encontrado.
+
+function applyTextureToCharacter(characterGroup, newTex){
+  newTex.flipY=false;
+  newTex.magFilter=THREE.NearestFilter;
+  newTex.minFilter=THREE.NearestFilter;
+  newTex.colorSpace=THREE.SRGBColorSpace;
+  newTex.needsUpdate=true;
+  characterGroup.traverse((o)=>{
+    if(o.isMesh && o.material && o.material.map){
+      o.material.map = newTex;
+      o.material.needsUpdate=true;
+    }
+  });
+}
+
 function applyRealSkinIfAvailable(characterGroup, fileName) {
   textureLoader.load(
     SPRITE_BASE + fileName,
     (tex) => {
-      tex.magFilter = THREE.NearestFilter; tex.minFilter = THREE.NearestFilter; tex.colorSpace = THREE.SRGBColorSpace;
-      const mat = characterGroup.userData.material;
-      if (mat) { mat.map = tex; mat.needsUpdate = true; }
+      applyTextureToCharacter(characterGroup, tex);
+      console.log('[skin ok]', fileName);
     },
     undefined,
-    () => { /* PNG não encontrado: mantém a skin gerada por código, sem erro visível */ }
+    () => { console.log('[skin fallback]', fileName); }
   );
 }
 
-// SKINS - TROCA AQUI - igual Minecraft, só mudar PNG depois (veja o bloco de comentário acima)
+// SKINS
 const skinSofiaTropical = createMinecraftSkin('sofia_tropical');
 const skinSofiaPrincess = createMinecraftSkin('sofia_princess');
 const skinLucas = createMinecraftSkin('lucas');
-const skinLucas2 = createMinecraftSkin('lucas_formal'); // segunda skin do Lucas
+const skinLucas2 = createMinecraftSkin('lucas_formal');
 
 const sofiaTropical = createMinecraftCharacter(skinSofiaTropical);
 const sofiaPrincess = createMinecraftCharacter(skinSofiaPrincess);
@@ -596,7 +715,6 @@ const flowerPowerGroup = new THREE.Group();
 world.add(flowerPowerGroup);
 
 function spawnFlowerPower(origin, direction){
-  // Cria 25 pétalas voando
   for(let i=0;i<25;i++){
     const petalMat = new THREE.MeshStandardMaterial({color: i%3===0 ? '#ff7eb0' : (i%3===1 ? '#E8C468' : '#2e7d4f'), side:THREE.DoubleSide});
     const petal = new THREE.Mesh(new THREE.PlaneGeometry(0.12,0.08), petalMat);
@@ -607,7 +725,6 @@ function spawnFlowerPower(origin, direction){
     petal.userData.spin = (Math.random()-0.5)*10;
     flowerPowerGroup.add(petal);
   }
-  // Luz rápida
   const flash = new THREE.PointLight('#ff7eb0', 8, 6);
   flash.position.copy(origin);
   world.add(flash);
@@ -618,7 +735,7 @@ function updateFlowerPower(dt){
   for(let i=flowerPowerGroup.children.length-1;i>=0;i--){
     const p=flowerPowerGroup.children[i];
     p.position.add(p.userData.vel.clone().multiplyScalar(dt));
-    p.userData.vel.y -= 1.5*dt; // gravidade
+    p.userData.vel.y -= 1.5*dt;
     p.rotation.z += p.userData.spin*dt;
     p.userData.life -= dt*0.9;
     p.material.opacity = p.userData.life;
@@ -627,9 +744,6 @@ function updateFlowerPower(dt){
   }
 }
 
-
-
-// Campo de estrelas usado na transição pro entardecer (tweenSky) - some de dia, aparece ao anoitecer
 const starGeo = new THREE.BufferGeometry();
 const starCount = 260;
 const starPositions = new Float32Array(starCount * 3);
@@ -657,14 +771,14 @@ const player = {
   moveDir: new THREE.Vector3()
 };
 
-// Poder de flores: usável a qualquer momento pelo botão dedicado (mobile) ou tecla F (PC).
-// Se o jogador estiver perto da vinha ainda não limpa, também libera a passagem.
 let flowerPowerCooldown = 0;
 function triggerFlowerBurst() {
   if (player.locked || dialogueActive || flowerPowerCooldown > 0) return;
   flowerPowerCooldown = 0.5;
   setPlayerAction('attack', 650);
   toast('🌸 Rajada de flores!');
+  if (!state.vineCleared && player.pos.distanceTo(new THREE.Vector3(0, 0, -5.5)) < 4.2)) {
+  }
   if (!state.vineCleared && player.pos.distanceTo(new THREE.Vector3(0, 0, -5.5)) < 4.2) {
     setTimeout(() => {
       vineGroup.children.forEach((c) => { c.visible = false; });
@@ -679,18 +793,35 @@ function triggerFlowerBurst() {
 function setPlayerAction(kind, duration){
   const mesh=player.currentMesh; if(!mesh) return;
   player.locked=true;
-  if(kind==='attack'){ if(mesh.userData.leftArm) mesh.userData.leftArm.rotation.x=-1.2; if(mesh.userData.rightArm) mesh.userData.rightArm.rotation.x=-1.2; const origin = playerMesh.position.clone().add(new THREE.Vector3(0,1.2,0)); const dir = player.moveDir.length()>0.1 ? player.moveDir.clone() : new THREE.Vector3(0,0,-1); spawnFlowerPower(origin, dir); }
+  if(kind==='attack'){
+    if(mesh.userData.leftArm) mesh.userData.leftArm.rotation.x=-1.2;
+    if(mesh.userData.rightArm) mesh.userData.rightArm.rotation.x=-1.2;
+    if(mesh.userData.leftArmSleeve) mesh.userData.leftArmSleeve.rotation.x=-1.2;
+    if(mesh.userData.rightArmSleeve) mesh.userData.rightArmSleeve.rotation.x=-1.2;
+    const origin = playerMesh.position.clone().add(new THREE.Vector3(0,1.2,0));
+    const dir = player.moveDir.length()>0.1 ? player.moveDir.clone() : new THREE.Vector3(0,0,-1);
+    spawnFlowerPower(origin, dir);
+  }
   else if(kind==='shock'){ playerMesh.scale.y=0.7; playerMesh.position.y=-0.15; }
-  else if(kind==='celebrate'){ playerMesh.position.y=0.4; if(mesh.userData.leftArm) mesh.userData.leftArm.rotation.z=-2.0; if(mesh.userData.rightArm) mesh.userData.rightArm.rotation.z=2.0; }
+  else if(kind==='celebrate'){
+    playerMesh.position.y=0.4;
+    if(mesh.userData.leftArm) mesh.userData.leftArm.rotation.z=-2.0;
+    if(mesh.userData.rightArm) mesh.userData.rightArm.rotation.z=2.0;
+    if(mesh.userData.leftArmSleeve) mesh.userData.leftArmSleeve.rotation.z=-2.0;
+    if(mesh.userData.rightArmSleeve) mesh.userData.rightArmSleeve.rotation.z=2.0;
+  }
   clearTimeout(setPlayerAction._t);
-  setPlayerAction._t=setTimeout(()=>{ player.locked=false; playerMesh.position.y=0; playerMesh.scale.y=1; if(mesh.userData.leftArm){mesh.userData.leftArm.rotation.x=0; mesh.userData.leftArm.rotation.z=0;} if(mesh.userData.rightArm){mesh.userData.rightArm.rotation.x=0; mesh.userData.rightArm.rotation.z=0;} },duration);
+  setPlayerAction._t=setTimeout(()=>{
+    player.locked=false; playerMesh.position.y=0; playerMesh.scale.y=1;
+    if(mesh.userData.leftArm){mesh.userData.leftArm.rotation.x=0; mesh.userData.leftArm.rotation.z=0;}
+    if(mesh.userData.rightArm){mesh.userData.rightArm.rotation.x=0; mesh.userData.rightArm.rotation.z=0;}
+    if(mesh.userData.leftArmSleeve){mesh.userData.leftArmSleeve.rotation.x=0; mesh.userData.leftArmSleeve.rotation.z=0;}
+    if(mesh.userData.rightArmSleeve){mesh.userData.rightArmSleeve.rotation.x=0; mesh.userData.rightArmSleeve.rotation.z=0;}
+  },duration);
 }
 
 /* ============================================================
-   NPC "ELE" - SEU BONECO 3D MINECRAFT TAMBÉM COM SKIN
-   ============================================================ */
-/* ============================================================
-   NPC "ELE" - SEU BONECO 3D (MANTIDO E MELHORADO)
+   NPC "ELE"
    ============================================================ */
 const eleGroup = new THREE.Group();
 const skinMat = new THREE.MeshStandardMaterial({ color: '#c98a5e', roughness: 0.7 });
@@ -874,7 +1005,7 @@ interactables.push({
 });
 
 /* ============================================================
-   GAME STATE - INTACTO
+   GAME STATE
    ============================================================ */
 const state = {
   keys: [false, false, false],
@@ -902,7 +1033,7 @@ function toast(msg) {
 }
 
 /* ============================================================
-   DIALOGUE SYSTEM - INTACTO
+   DIALOGUE SYSTEM
    ============================================================ */
 let dialogueQueue = [];
 let dialogueActive = false;
@@ -972,7 +1103,7 @@ $('giftCloseBtn').addEventListener('click', () => {
 });
 
 /* ============================================================
-   TRANSFORMATION CUTSCENE - ATUALIZADO PRA 3D
+   TRANSFORMATION CUTSCENE
    ============================================================ */
 function playTransformationCutscene() {
   state.transformed = true;
@@ -1048,7 +1179,7 @@ function checkMemories() {
 }
 
 /* ============================================================
-   INPUT - INTACTO
+   INPUT
    ============================================================ */
 const keysDown = {};
 window.addEventListener('keydown', (e) => {
@@ -1099,7 +1230,7 @@ function tryInteract() {
 }
 
 /* ============================================================
-   MOVEMENT / COLLISION - ATUALIZADO PRA 3D
+   MOVEMENT / COLLISION
    ============================================================ */
 const moveDir = new THREE.Vector3();
 const camForward = new THREE.Vector3();
@@ -1126,7 +1257,6 @@ function updatePlayer(dt) {
   const { ix, iy } = computeInput();
   player.moving = false;
   if (!player.locked && (ix !== 0 || iy !== 0)) {
-    // Direção real da câmera (pra frente = pra "dentro da tela"), não o offset câmera->alvo (que apontava ao contrário e fazia andar pra trás)
     camera.getWorldDirection(camForward);
     camForward.y = 0;
     if (camForward.lengthSq() < 1e-6) camForward.set(0, 0, -1); else camForward.normalize();
@@ -1139,7 +1269,6 @@ function updatePlayer(dt) {
     if (!collidesAt(player.pos.x, nz)) player.pos.z = nz;
     player.moving = true;
   }
-  // 3D REAL - vira o corpo pra direção que anda
   playerMesh.position.set(player.pos.x, 0, player.pos.z);
   if (player.moving && player.moveDir.length() > 0.1) {
     const desiredY = Math.atan2(player.moveDir.x, player.moveDir.z);
@@ -1150,18 +1279,27 @@ function updatePlayer(dt) {
   }
   blobShadow.position.set(player.pos.x, 0.02, player.pos.z);
 
-  // Animação 3D - balanço de pernas/braços
   if (player.moving && !player.locked) {
     player.animTimer += dt * 8;
     const swing = Math.sin(player.animTimer) * 0.6;
     const mesh = player.currentMesh;
-    if (mesh && mesh.userData.leftLeg) {
-      mesh.userData.leftLeg.rotation.x = swing;
-      mesh.userData.rightLeg.rotation.x = -swing;
-    }
-    if (mesh && mesh.userData.leftArm) {
-      mesh.userData.leftArm.rotation.x = -swing * 0.4;
-      mesh.userData.rightArm.rotation.x = swing * 0.4;
+    if (mesh) {
+      if(mesh.userData.leftLeg) {
+        mesh.userData.leftLeg.rotation.x = swing;
+        if(mesh.userData.leftLegPants) mesh.userData.leftLegPants.rotation.x = swing;
+      }
+      if(mesh.userData.rightLeg){
+        mesh.userData.rightLeg.rotation.x = -swing;
+        if(mesh.userData.rightLegPants) mesh.userData.rightLegPants.rotation.x = -swing;
+      }
+      if(mesh.userData.leftArm){
+        mesh.userData.leftArm.rotation.x = -swing * 0.4;
+        if(mesh.userData.leftArmSleeve) mesh.userData.leftArmSleeve.rotation.x = -swing * 0.4;
+      }
+      if(mesh.userData.rightArm){
+        mesh.userData.rightArm.rotation.x = swing * 0.4;
+        if(mesh.userData.rightArmSleeve) mesh.userData.rightArmSleeve.rotation.x = swing * 0.4;
+      }
     }
   }
 
@@ -1252,7 +1390,7 @@ $('soundToggle').addEventListener('click', () => {
 });
 
 /* ============================================================
-   CONTROLES ADAPTATIVOS - PC x CELULAR (Minecraft-style no touch)
+   CONTROLES ADAPTATIVOS
    ============================================================ */
 (function setupAdaptiveControls() {
   const style = document.createElement('style');
@@ -1273,10 +1411,8 @@ $('soundToggle').addEventListener('click', () => {
   document.head.appendChild(style);
 
   if (isTouch) {
-    // Some com qualquer texto/lembrete de tecla de PC que já exista na tela
     const legacyPrompt = $('interactPrompt');
     if (legacyPrompt) legacyPrompt.classList.add('mobile-mode');
-
     const wrap = document.createElement('div');
     wrap.id = 'mcActionButtons';
     wrap.innerHTML = `
@@ -1288,9 +1424,8 @@ $('soundToggle').addEventListener('click', () => {
     $('flowerBtn').addEventListener('click', () => triggerFlowerBurst());
     $('mcInteractBtn').addEventListener('touchstart', (e) => { e.preventDefault(); tryInteract(); }, { passive: false });
     $('mcInteractBtn').addEventListener('click', () => tryInteract());
-    // Se existir o botão antigo de interação, deixa ele visível também (compatibilidade), sem duplicar textos de tecla
     const oldActionBtn = $('actionBtn');
-    if (oldActionBtn) oldActionBtn.style.display = 'none'; // substituído pelo mcInteractBtn
+    if (oldActionBtn) oldActionBtn.style.display = 'none';
   } else {
     const hint = document.createElement('div');
     hint.id = 'pcHint';
@@ -1300,7 +1435,7 @@ $('soundToggle').addEventListener('click', () => {
 })();
 
 /* ============================================================
-   TITLE / LOADING FLOW - CORRIGIDO PRA NÃO FICAR CARREGANDO
+   TITLE / LOADING FLOW
    ============================================================ */
 const loadingManager = new THREE.LoadingManager();
 loadingManager.onProgress = (u, loaded, total) => { const el=$('loadbarFill'); if(el) el.style.width = (loaded / total * 100) + '%'; };
@@ -1308,7 +1443,6 @@ loadingManager.onLoad = () => {
   $('loading').classList.add('hidden');
   $('titleScreen').classList.remove('hidden');
 };
-// Fallback GARANTIDO - mesmo sem sprites carrega
 setTimeout(() => {
   const loadEl=$('loading'); const titleEl=$('titleScreen');
   if (loadEl && !loadEl.classList.contains('hidden')) {
@@ -1327,12 +1461,12 @@ if (howToBtnEl) {
   howToBtnEl.addEventListener('click', () => {
     toast(isTouch
       ? '👆 Use o manete pra andar. Toque em ✋ para interagir e em 🌸 para a rajada de flores.'
-      : '⌨️ Use WASD ou as setas pra andar. Pressione E (ou espaço) para interagir e F para a rajada de flores.');
+      : '⌨ Use WASD ou as setas pra andar. Pressione E (ou espaço) para interagir e F para a rajada de flores.');
   });
 }
 
 /* ============================================================
-   MAIN LOOP - COM BONDINHO ANIMADO
+   MAIN LOOP
    ============================================================ */
 const clock = new THREE.Clock();
 function animate() {
@@ -1345,7 +1479,6 @@ function animate() {
   updateFlowerPower(dt);
   const eleBob = Math.sin(t * 1.3) * 0.02;
   eleGroup.position.y = eleBob;
-  // Anima bondinho Pão de Açúcar
   if(rioGroup && rioGroup.userData.cableCurve){
     const c=rioGroup.userData.cableCurve;
     const p1=c.getPoint((t*0.04)%1);
@@ -1353,7 +1486,6 @@ function animate() {
     if(rioGroup.userData.bondinho1) rioGroup.userData.bondinho1.position.copy(p1);
     if(rioGroup.userData.bondinho2) rioGroup.userData.bondinho2.position.copy(p2);
   }
-  // Anima as gaivotas sobrevoando o mar em círculos suaves
   if (rioGroup && rioGroup.userData.seagulls) {
     rioGroup.userData.seagulls.forEach((s) => {
       const ang = t * s.speed + s.phase;
@@ -1361,7 +1493,6 @@ function animate() {
       s.mesh.rotation.y = -ang - Math.PI / 2;
     });
   }
-  // Anima bondinho de Santa Teresa na rua (fica sempre além da varanda, nunca cruza a casa)
   if(rioGroup && rioGroup.userData.tramGroup){
     const tram=rioGroup.userData.tramGroup;
     tram.position.z = rioGroup.userData.tramZCentro - Math.sin(t*0.3) * rioGroup.userData.tramAmplitude;
