@@ -459,6 +459,21 @@ function getSourceCanvas(tex){
   return c;
 }
 
+function isCanvasMostlyBlack(canvas){
+  try{
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width, h = canvas.height;
+    if(w===0 || h===0) return true;
+    const data = ctx.getImageData(0,0,w,h).data;
+    let dark = 0;
+    for(let i=0;i<data.length;i+=4){
+      const r=data[i], g=data[i+1], b=data[i+2];
+      if(r<18 && g<18 && b<18) dark++;
+    }
+    return (dark / (w*h)) > 0.85;
+  }catch(e){ return false; }
+}
+
 function createFaceMaterials(skinTex, uvMap){
   const src = getSourceCanvas(skinTex);
   const mats = [];
@@ -469,7 +484,6 @@ function createFaceMaterials(skinTex, uvMap){
       mats.push(new THREE.MeshStandardMaterial({transparent:true, opacity:0}));
       continue;
     }
-    // se não conseguiu canvas ainda (imagem carregando), usa material temporário com a textura inteira e NearestFilter
     if(!src){
       const m = new THREE.MeshStandardMaterial({map: skinTex, transparent:true, alphaTest:0.1, roughness:0.7});
       m.map.magFilter = THREE.NearestFilter;
@@ -482,8 +496,12 @@ function createFaceMaterials(skinTex, uvMap){
     faceCanvas.height = r.h;
     const ctx = faceCanvas.getContext('2d');
     ctx.imageSmoothingEnabled = false;
-    // recorta exatamente o retângulo da skin
     ctx.drawImage(src, r.x, r.y, r.w, r.h, 0, 0, r.w, r.h);
+    // AUTO-FIX: sua PNG está em RGB sem alpha, então o overlay que deveria ser transparente está preto. Esconde faces 100% pretas.
+    if(isCanvasMostlyBlack(faceCanvas)){
+      mats.push(new THREE.MeshStandardMaterial({transparent:true, opacity:0, alphaTest:0.1}));
+      continue;
+    }
     const faceTex = new THREE.CanvasTexture(faceCanvas);
     faceTex.magFilter = THREE.NearestFilter;
     faceTex.minFilter = THREE.NearestFilter;
