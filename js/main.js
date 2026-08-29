@@ -120,7 +120,7 @@ const stoneTex = canvasTex((ctx, w, h) => {
 }, 200, 200, [5, 5]);
 
 /* ============================================================
-   MATERIALS (palette) - SUA CASA INTACTA
+   MATERIALS
    ============================================================ */
 const MAT = {
   ocre: new THREE.MeshStandardMaterial({ color: '#E2A83B', roughness: 0.85 }),
@@ -474,7 +474,7 @@ function isCanvasMostlyBlack(canvas){
   }catch(e){ return false; }
 }
 
-function createFaceMaterials(skinTex, uvMap){
+function createFaceMaterials(skinTex, uvMap, isOverlay=false){
   const src = getSourceCanvas(skinTex);
   const mats = [];
   const order = ['right','left','top','bottom','front','back'];
@@ -497,8 +497,9 @@ function createFaceMaterials(skinTex, uvMap){
     const ctx = faceCanvas.getContext('2d');
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(src, r.x, r.y, r.w, r.h, 0, 0, r.w, r.h);
-    // AUTO-FIX: sua PNG está em RGB sem alpha, então o overlay que deveria ser transparente está preto. Esconde faces 100% pretas.
-    if(isCanvasMostlyBlack(faceCanvas)){
+    // AUTO-FIX: só esconde se for OVERLAY (chapéu, jaqueta, mangas, calças) e for 100% preto.
+    // Base (corpo, braço, perna) pode ser preta de verdade e NÃO deve sumir.
+    if(isOverlay && isCanvasMostlyBlack(faceCanvas)){
       mats.push(new THREE.MeshStandardMaterial({transparent:true, opacity:0, alphaTest:0.1}));
       continue;
     }
@@ -548,9 +549,9 @@ function createMinecraftCharacter(skinTex){
   const group=new THREE.Group();
   skinTex.flipY=false;
 
-  function makeBox(w,h,d, uvMap, pos){
+  function makeBox(w,h,d, uvMap, pos, isOverlay=false){
     const geo = new THREE.BoxGeometry(w,h,d);
-    const mats = createFaceMaterials(skinTex, uvMap);
+    const mats = createFaceMaterials(skinTex, uvMap, isOverlay);
     const mesh = new THREE.Mesh(geo, mats);
     mesh.position.copy(pos);
     mesh.castShadow=true;
@@ -560,17 +561,17 @@ function createMinecraftCharacter(skinTex){
   }
 
   const head = makeBox(0.4,0.4,0.4, {right:{x:0,y:8,w:8,h:8}, left:{x:16,y:8,w:8,h:8}, top:{x:8,y:0,w:8,h:8}, bottom:{x:16,y:0,w:8,h:8}, front:{x:8,y:8,w:8,h:8}, back:{x:24,y:8,w:8,h:8}}, new THREE.Vector3(0,1.5,0));
-  const hat = makeBox(0.46,0.46,0.46, {right:{x:32,y:8,w:8,h:8}, left:{x:48,y:8,w:8,h:8}, top:{x:40,y:0,w:8,h:8}, bottom:{x:48,y:0,w:8,h:8}, front:{x:40,y:8,w:8,h:8}, back:{x:56,y:8,w:8,h:8}}, new THREE.Vector3(0,1.5,0));
+  const hat = makeBox(0.46,0.46,0.46, {right:{x:32,y:8,w:8,h:8}, left:{x:48,y:8,w:8,h:8}, top:{x:40,y:0,w:8,h:8}, bottom:{x:48,y:0,w:8,h:8}, front:{x:40,y:8,w:8,h:8}, back:{x:56,y:8,w:8,h:8}}, new THREE.Vector3(0,1.5,0), true);
   const body = makeBox(0.4,0.6,0.2, {right:{x:16,y:20,w:4,h:12}, left:{x:28,y:20,w:4,h:12}, top:{x:20,y:16,w:8,h:4}, bottom:{x:28,y:16,w:8,h:4}, front:{x:20,y:20,w:8,h:12}, back:{x:32,y:20,w:8,h:12}}, new THREE.Vector3(0,1.0,0));
-  const jacket = makeBox(0.44,0.66,0.24, {right:{x:16,y:36,w:4,h:12}, left:{x:28,y:36,w:4,h:12}, top:{x:20,y:32,w:8,h:4}, bottom:{x:28,y:32,w:8,h:4}, front:{x:20,y:36,w:8,h:12}, back:{x:32,y:36,w:8,h:12}}, new THREE.Vector3(0,1.0,0));
+  const jacket = makeBox(0.44,0.66,0.24, {right:{x:16,y:36,w:4,h:12}, left:{x:28,y:36,w:4,h:12}, top:{x:20,y:32,w:8,h:4}, bottom:{x:28,y:32,w:8,h:4}, front:{x:20,y:36,w:8,h:12}, back:{x:32,y:36,w:8,h:12}}, new THREE.Vector3(0,1.0,0), true);
   const rightArm = makeBox(0.2,0.6,0.2, {right:{x:40,y:20,w:4,h:12}, left:{x:48,y:20,w:4,h:12}, top:{x:44,y:16,w:4,h:4}, bottom:{x:48,y:16,w:4,h:4}, front:{x:44,y:20,w:4,h:12}, back:{x:52,y:20,w:4,h:12}}, new THREE.Vector3(-0.32,1.0,0));
-  const rightSleeve = makeBox(0.24,0.66,0.24, {right:{x:40,y:36,w:4,h:12}, left:{x:48,y:36,w:4,h:12}, top:{x:44,y:32,w:4,h:4}, bottom:{x:48,y:32,w:4,h:4}, front:{x:44,y:36,w:4,h:12}, back:{x:52,y:36,w:4,h:12}}, new THREE.Vector3(-0.32,1.0,0));
+  const rightSleeve = makeBox(0.24,0.66,0.24, {right:{x:40,y:36,w:4,h:12}, left:{x:48,y:36,w:4,h:12}, top:{x:44,y:32,w:4,h:4}, bottom:{x:48,y:32,w:4,h:4}, front:{x:44,y:36,w:4,h:12}, back:{x:52,y:36,w:4,h:12}}, new THREE.Vector3(-0.32,1.0,0), true);
   const leftArm = makeBox(0.2,0.6,0.2, {right:{x:32,y:52,w:4,h:12}, left:{x:40,y:52,w:4,h:12}, top:{x:36,y:48,w:4,h:4}, bottom:{x:40,y:48,w:4,h:4}, front:{x:36,y:52,w:4,h:12}, back:{x:44,y:52,w:4,h:12}}, new THREE.Vector3(0.32,1.0,0));
-  const leftSleeve = makeBox(0.24,0.66,0.24, {right:{x:48,y:52,w:4,h:12}, left:{x:56,y:52,w:4,h:12}, top:{x:52,y:48,w:4,h:4}, bottom:{x:56,y:48,w:4,h:4}, front:{x:52,y:52,w:4,h:12}, back:{x:60,y:52,w:4,h:12}}, new THREE.Vector3(0.32,1.0,0));
+  const leftSleeve = makeBox(0.24,0.66,0.24, {right:{x:48,y:52,w:4,h:12}, left:{x:56,y:52,w:4,h:12}, top:{x:52,y:48,w:4,h:4}, bottom:{x:56,y:48,w:4,h:4}, front:{x:52,y:52,w:4,h:12}, back:{x:60,y:52,w:4,h:12}}, new THREE.Vector3(0.32,1.0,0), true);
   const rightLeg = makeBox(0.2,0.6,0.2, {right:{x:0,y:20,w:4,h:12}, left:{x:8,y:20,w:4,h:12}, top:{x:4,y:16,w:4,h:4}, bottom:{x:8,y:16,w:4,h:4}, front:{x:4,y:20,w:4,h:12}, back:{x:12,y:20,w:4,h:12}}, new THREE.Vector3(-0.11,0.4,0));
-  const rightPants = makeBox(0.24,0.66,0.24, {right:{x:0,y:36,w:4,h:12}, left:{x:8,y:36,w:4,h:12}, top:{x:4,y:32,w:4,h:4}, bottom:{x:8,y:32,w:4,h:4}, front:{x:4,y:36,w:4,h:12}, back:{x:12,y:36,w:4,h:12}}, new THREE.Vector3(-0.11,0.4,0));
+  const rightPants = makeBox(0.24,0.66,0.24, {right:{x:0,y:36,w:4,h:12}, left:{x:8,y:36,w:4,h:12}, top:{x:4,y:32,w:4,h:4}, bottom:{x:8,y:32,w:4,h:4}, front:{x:4,y:36,w:4,h:12}, back:{x:12,y:36,w:4,h:12}}, new THREE.Vector3(-0.11,0.4,0), true);
   const leftLeg = makeBox(0.2,0.6,0.2, {right:{x:16,y:52,w:4,h:12}, left:{x:24,y:52,w:4,h:12}, top:{x:20,y:48,w:4,h:4}, bottom:{x:24,y:48,w:4,h:4}, front:{x:20,y:52,w:4,h:12}, back:{x:28,y:52,w:4,h:12}}, new THREE.Vector3(0.11,0.4,0));
-  const leftPants = makeBox(0.24,0.66,0.24, {right:{x:0,y:52,w:4,h:12}, left:{x:8,y:52,w:4,h:12}, top:{x:4,y:48,w:4,h:4}, bottom:{x:8,y:48,w:4,h:4}, front:{x:4,y:52,w:4,h:12}, back:{x:12,y:52,w:4,h:12}}, new THREE.Vector3(0.11,0.4,0));
+  const leftPants = makeBox(0.24,0.66,0.24, {right:{x:0,y:52,w:4,h:12}, left:{x:8,y:52,w:4,h:12}, top:{x:4,y:48,w:4,h:4}, bottom:{x:8,y:48,w:4,h:4}, front:{x:4,y:52,w:4,h:12}, back:{x:12,y:52,w:4,h:12}}, new THREE.Vector3(0.11,0.4,0), true);
 
   group.userData.head=head; group.userData.body=body;
   group.userData.leftArm=leftArm; group.userData.rightArm=rightArm;
@@ -612,7 +613,6 @@ function applyRealSkinIfAvailable(characterGroup, fileName) {
     () => { console.log('[skin fallback]', fileName); }
   );
 }
-
 
 const skinSofiaTropical = createMinecraftSkin('sofia_tropical');
 const skinSofiaPrincess = createMinecraftSkin('sofia_princess');
@@ -1357,7 +1357,7 @@ if(soundToggleEl){
 })();
 
 /* ============================================================
-   TITLE / LOADING - GARANTIDO
+   TITLE / LOADING
    ============================================================ */
 const loadingManager = new THREE.LoadingManager();
 loadingManager.onProgress = (url, loaded, total) => {
@@ -1369,14 +1369,12 @@ loadingManager.onLoad = () => {
   if(t) t.classList.remove('hidden');
 };
 
-// FALLBACK GARANTIDO - mesmo se der erro, sai do loading em 1.5s
 setTimeout(() => {
   const loadEl=$('loading'); const titleEl=$('titleScreen');
   if (loadEl && !loadEl.classList.contains('hidden')) {
     loadEl.classList.add('hidden');
     if(titleEl) titleEl.classList.remove('hidden');
     const bar=$('loadbarFill'); if(bar) bar.style.width='100%';
-    console.log('[loading] fallback forçou saída');
   }
 }, 1500);
 
