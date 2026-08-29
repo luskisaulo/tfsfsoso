@@ -191,7 +191,7 @@ function sideWalls(zone, mat, h = 2.6) {
   addCollider(zone.x1 - 0.1, zone.x1 + 0.4, zone.z0, zone.z1);
 }
 
-/* ---------- PATIO (jardim de entrada) - INTACTO ---------- */
+/* ---------- PATIO ---------- */
 floorSlab(ZONE.patio, MAT.azulejo);
 sideWalls(ZONE.patio, MAT.ocre, 2.8);
 box(ZONE.patio.x1 - ZONE.patio.x0, 2.8, 0.3, MAT.ocre, 0, 1.4, ZONE.patio.z1);
@@ -222,7 +222,7 @@ for (let z = 9; z < 19; z += 1.6) {
   });
 }
 
-/* ---------- SALA DE ESTAR / ATELIÊ - INTACTO ---------- */
+/* ---------- SALA ---------- */
 floorSlab(ZONE.sala, MAT.wood);
 sideWalls(ZONE.sala, MAT.branco, 2.7);
 for (let z = 0; z < 8; z += 3) {
@@ -251,7 +251,7 @@ const paintingMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 1.15), new THRE
 paintingMesh.position.set(0, 1.35, 0.02);
 world.add(paintingMesh);
 
-/* ---------- CORREDOR DAS MEMÓRIAS - INTACTO ---------- */
+/* ---------- CORREDOR ---------- */
 const ZONE_HALL_WIDE = { x0: ZONE.sala.x0, x1: ZONE.sala.x1, z0: ZONE.corredor.z0, z1: ZONE.corredor.z1 };
 floorSlab(ZONE_HALL_WIDE, MAT.wood);
 sideWalls(ZONE_HALL_WIDE, MAT.ocre, 2.6);
@@ -268,12 +268,12 @@ for (let z = -9; z < -1; z += 2.5) {
   });
 }
 
-/* ---------- COZINHA - INTACTO ---------- */
+/* ---------- COZINHA ---------- */
 box(2.6, 0.9, 0.7, MAT.wood, 4.1, 0.45, -8.2);
 cyl(0.08, 0.08, 0.3, new THREE.MeshStandardMaterial({ color: '#3a2818' }), 3.6, 1.05, -8.2);
 pottedPlant(5.3, -7, 0.7);
 
-/* ---------- VARANDA - INTACTO ---------- */
+/* ---------- VARANDA ---------- */
 floorSlab(ZONE.varanda, MAT.deck);
 sideWalls(ZONE.varanda, MAT.ocre, 2.4);
 const railGroup = new THREE.Group();
@@ -328,7 +328,7 @@ cyl(0.05, 0.05, 0.75, MAT.ferro, 0, 0.4, -19);
 box(ZONE.sala.x1 - ZONE.sala.x0 - 3, 0.06, 0.5, MAT.dourado, 0, 0.02, ZONE.sala.z0 + 0.1);
 
 /* ============================================================
-   CENÁRIO CARIOCA ULTRA COMPLETO - RUA, BONDINHO, PÃO, SOL, PRAIA
+   CENÁRIO CARIOCA
    ============================================================ */
 const rioGroup = new THREE.Group();
 world.add(rioGroup);
@@ -370,8 +370,8 @@ const cableCurve = new THREE.CatmullRomCurve3([ new THREE.Vector3(0,12,-23), new
 const cableGeo = new THREE.TubeGeometry(cableCurve, 28, 0.03, 6, false);
 const cable = new THREE.Mesh(cableGeo, cableMat); rioGroup.add(cable);
 const bondinhoGeo = new THREE.BoxGeometry(0.8,0.6,1.0);
-const bondinho1 = new THREE.Mesh(bondinhoGeo, new THREE.MeshStandardMaterial({color:'#ffcc00'})); bondinho1.name='bondinho1'; rioGroup.add(bondinho1);
-const bondinho2 = new THREE.Mesh(bondinhoGeo, new THREE.MeshStandardMaterial({color:'#e63946'})); bondinho2.name='bondinho2'; rioGroup.add(bondinho2);
+const bondinho1 = new THREE.Mesh(bondinhoGeo, new THREE.MeshStandardMaterial({color:'#ffcc00'})); rioGroup.add(bondinho1);
+const bondinho2 = new THREE.Mesh(bondinhoGeo, new THREE.MeshStandardMaterial({color:'#e63946'})); rioGroup.add(bondinho2);
 rioGroup.userData.cableCurve=cableCurve; rioGroup.userData.bondinho1=bondinho1; rioGroup.userData.bondinho2=bondinho2;
 
 const greenHillMat = new THREE.MeshStandardMaterial({color:'#1e5a3a', roughness:0.9});
@@ -440,10 +440,8 @@ seagull(0,14,-60); seagull(6,16,-66); seagull(-8,15,-56);
 rioGroup.userData.seagulls = seagulls;
 
 /* ============================================================
-   BONECO MINECRAFT - SKINS 64x64 OFICIAIS - CORRIGIDO 100%
+   BONECO MINECRAFT - SKINS 64x64 CORRIGIDO
    ============================================================ */
-
-// IMPORTANTE: ordem do Three BoxGeometry = +X(right), -X(left), +Y(top), -Y(bottom), +Z(front), -Z(back)
 function setBoxUVs(geometry, uvMap) {
   const order = ['right','left','top','bottom','front','back'];
   const uv = geometry.attributes.uv;
@@ -454,10 +452,7 @@ function setBoxUVs(geometry, uvMap) {
     let x1,y1,x2,y2;
     if('x' in r){ x1=r.x; y1=r.y; x2=r.x+r.w; y2=r.y+r.h; }
     else { x1=r.x1; y1=r.y1; x2=r.x2; y2=r.y2; }
-    const u0 = x1/64;
-    const u1 = x2/64;
-    const v0 = y1/64; // flipY = false
-    const v1 = y2/64;
+    const u0 = x1/64, u1 = x2/64, v0 = y1/64, v1 = y2/64;
     const base = i*4;
     uv.setXY(base+0, u0, v0);
     uv.setXY(base+1, u0, v1);
@@ -472,59 +467,30 @@ function createMinecraftSkin(type){
   const c=document.createElement('canvas'); c.width=size; c.height=size;
   const ctx=c.getContext('2d');
   ctx.clearRect(0,0,size,size);
-  
   if(type==='sofia_tropical'){
-    ctx.fillStyle='#f5c9a3';
-    ctx.fillRect(0,8,32,8); // head sides row
-    ctx.fillRect(8,0,16,8); // head top/bottom
-    ctx.fillStyle='#8a4a2a';
-    ctx.fillRect(8,0,8,8); ctx.fillRect(0,0,8,8); ctx.fillRect(16,0,8,8);
-    ctx.fillStyle='#e8c86a';
-    ctx.fillRect(0,8,8,8); ctx.fillRect(16,8,8,8);
-    ctx.fillStyle='#ff7eb0';
-    ctx.fillRect(16,20,24,12); // torso front/back/sides
-    ctx.fillRect(20,16,16,4); // torso top/bottom
-    ctx.fillStyle='#6fa8dc';
-    ctx.fillRect(0,20,16,12); // right leg
-    ctx.fillRect(4,16,8,4);
-    ctx.fillRect(16,52,16,12); // left leg
-    ctx.fillRect(20,48,8,4);
-    ctx.fillStyle='#f5c9a3';
-    ctx.fillRect(40,20,16,12); // right arm
-    ctx.fillRect(44,16,8,4);
-    ctx.fillRect(32,52,16,12); // left arm
-    ctx.fillRect(36,48,8,4);
+    ctx.fillStyle='#f5c9a3'; ctx.fillRect(0,8,32,8); ctx.fillRect(8,0,16,8);
+    ctx.fillStyle='#8a4a2a'; ctx.fillRect(8,0,8,8);
+    ctx.fillStyle='#e8c86a'; ctx.fillRect(0,8,8,8); ctx.fillRect(16,8,8,8);
+    ctx.fillStyle='#ff7eb0'; ctx.fillRect(16,20,24,12); ctx.fillRect(20,16,16,4);
+    ctx.fillStyle='#6fa8dc'; ctx.fillRect(0,20,16,12); ctx.fillRect(4,16,8,4); ctx.fillRect(16,52,16,12); ctx.fillRect(20,48,8,4);
+    ctx.fillStyle='#f5c9a3'; ctx.fillRect(40,20,16,12); ctx.fillRect(44,16,8,4); ctx.fillRect(32,52,16,12); ctx.fillRect(36,48,8,4);
   } else if(type==='sofia_princess'){
-    ctx.fillStyle='#f5c9a3';
-    ctx.fillRect(0,8,32,8); ctx.fillRect(8,0,16,8);
+    ctx.fillStyle='#f5c9a3'; ctx.fillRect(0,8,32,8); ctx.fillRect(8,0,16,8);
     ctx.fillStyle='#8a4a2a'; ctx.fillRect(8,0,8,8);
     ctx.fillStyle='#ffd700'; ctx.fillRect(8,0,8,2);
-    ctx.fillStyle='#fffaf0';
-    ctx.fillRect(16,20,24,12); ctx.fillRect(20,16,16,4);
-    ctx.fillRect(0,20,16,12); ctx.fillRect(16,52,16,12);
-    ctx.fillStyle='#E8C468'; ctx.fillRect(20,36,8,4); ctx.fillRect(16,36,24,12);
+    ctx.fillStyle='#fffaf0'; ctx.fillRect(16,20,24,12); ctx.fillRect(20,16,16,4); ctx.fillRect(0,20,16,12); ctx.fillRect(16,52,16,12);
+    ctx.fillStyle='#E8C468'; ctx.fillRect(16,36,24,12); ctx.fillRect(20,32,16,4);
     ctx.fillStyle='#f5c9a3'; ctx.fillRect(40,20,16,12); ctx.fillRect(32,52,16,12);
-  } else if(type==='lucas_formal'){
+  } else {
     ctx.fillStyle='#c98a5e'; ctx.fillRect(0,8,32,8); ctx.fillRect(8,0,16,8);
-    ctx.fillStyle='#3a2818'; ctx.fillRect(8,0,8,8);
-    ctx.fillStyle='#1B4D6B'; ctx.fillRect(16,20,24,12); ctx.fillRect(20,16,16,4);
-    ctx.fillStyle='#2b3550'; ctx.fillRect(0,20,16,12); ctx.fillRect(16,52,16,12);
-    ctx.fillStyle='#c98a5e'; ctx.fillRect(40,20,16,12); ctx.fillRect(32,52,16,12);
-  } else if(type==='lucas'){
-    ctx.fillStyle='#c98a5e'; ctx.fillRect(0,8,32,8); ctx.fillRect(8,0,16,8);
-    ctx.fillStyle='#3a2818'; ctx.fillRect(8,0,8,8);
-    ctx.fillStyle='#f4f0e6'; ctx.fillRect(16,20,24,12); ctx.fillRect(20,16,16,4);
-    ctx.fillStyle='#2b3550'; ctx.fillRect(0,20,16,12); ctx.fillRect(16,52,16,12);
-    ctx.fillStyle='#c98a5e'; ctx.fillRect(40,20,16,12); ctx.fillRect(32,52,16,12);
+    ctx.fillStyle='#f4f0e6'; ctx.fillRect(16,20,24,12);
   }
   const tex=new THREE.CanvasTexture(c);
   tex.magFilter=THREE.NearestFilter; tex.minFilter=THREE.NearestFilter;
-  tex.colorSpace=THREE.SRGBColorSpace;
-  tex.flipY=false;
+  tex.colorSpace=THREE.SRGBColorSpace; tex.flipY=false;
   return tex;
 }
 
-// CRIA BONECO MINECRAFT CORRETO - 12 CUBOS COM UV OFICIAL
 function createMinecraftCharacter(skinTex){
   const group=new THREE.Group();
   skinTex.flipY=false;
@@ -532,132 +498,68 @@ function createMinecraftCharacter(skinTex){
   skinTex.minFilter=THREE.NearestFilter;
   skinTex.colorSpace=THREE.SRGBColorSpace;
 
-  const makeMat = () => new THREE.MeshStandardMaterial({ map: skinTex, transparent:true, alphaTest:0.1, roughness:0.7, metalness:0.05 });
+  const makeMat = () => new THREE.MeshStandardMaterial({ map: skinTex, transparent:true, alphaTest:0.1, roughness:0.7 });
 
-  // --- CABEÇA ---
   const headGeo=new THREE.BoxGeometry(0.4,0.4,0.4);
-  setBoxUVs(headGeo, {
-    right:{x:0,y:8,w:8,h:8}, left:{x:16,y:8,w:8,h:8},
-    top:{x:8,y:0,w:8,h:8}, bottom:{x:16,y:0,w:8,h:8},
-    front:{x:8,y:8,w:8,h:8}, back:{x:24,y:8,w:8,h:8}
-  });
+  setBoxUVs(headGeo, { right:{x:0,y:8,w:8,h:8}, left:{x:16,y:8,w:8,h:8}, top:{x:8,y:0,w:8,h:8}, bottom:{x:16,y:0,w:8,h:8}, front:{x:8,y:8,w:8,h:8}, back:{x:24,y:8,w:8,h:8} });
   const head=new THREE.Mesh(headGeo, makeMat()); head.position.y=1.5; head.castShadow=true; group.add(head);
 
   const hatGeo=new THREE.BoxGeometry(0.46,0.46,0.46);
-  setBoxUVs(hatGeo, {
-    right:{x:32,y:8,w:8,h:8}, left:{x:48,y:8,w:8,h:8},
-    top:{x:40,y:0,w:8,h:8}, bottom:{x:48,y:0,w:8,h:8},
-    front:{x:40,y:8,w:8,h:8}, back:{x:56,y:8,w:8,h:8}
-  });
-  const hat=new THREE.Mesh(hatGeo, makeMat()); hat.position.copy(head.position); hat.castShadow=true; group.add(hat);
+  setBoxUVs(hatGeo, { right:{x:32,y:8,w:8,h:8}, left:{x:48,y:8,w:8,h:8}, top:{x:40,y:0,w:8,h:8}, bottom:{x:48,y:0,w:8,h:8}, front:{x:40,y:8,w:8,h:8}, back:{x:56,y:8,w:8,h:8} });
+  const hat=new THREE.Mesh(hatGeo, makeMat()); hat.position.copy(head.position); group.add(hat);
 
-  // --- TORSO ---
   const bodyGeo=new THREE.BoxGeometry(0.4,0.6,0.2);
-  setBoxUVs(bodyGeo, {
-    right:{x:16,y:20,w:4,h:12}, left:{x:28,y:20,w:4,h:12},
-    top:{x:20,y:16,w:8,h:4}, bottom:{x:28,y:16,w:8,h:4},
-    front:{x:20,y:20,w:8,h:12}, back:{x:32,y:20,w:8,h:12}
-  });
+  setBoxUVs(bodyGeo, { right:{x:16,y:20,w:4,h:12}, left:{x:28,y:20,w:4,h:12}, top:{x:20,y:16,w:8,h:4}, bottom:{x:28,y:16,w:8,h:4}, front:{x:20,y:20,w:8,h:12}, back:{x:32,y:20,w:8,h:12} });
   const body=new THREE.Mesh(bodyGeo, makeMat()); body.position.y=1.0; body.castShadow=true; group.add(body);
 
   const jacketGeo=new THREE.BoxGeometry(0.44,0.66,0.24);
-  setBoxUVs(jacketGeo, {
-    right:{x:16,y:36,w:4,h:12}, left:{x:28,y:36,w:4,h:12},
-    top:{x:20,y:32,w:8,h:4}, bottom:{x:28,y:32,w:8,h:4},
-    front:{x:20,y:36,w:8,h:12}, back:{x:32,y:36,w:8,h:12}
-  });
-  const jacket=new THREE.Mesh(jacketGeo, makeMat()); jacket.position.copy(body.position); jacket.castShadow=true; group.add(jacket);
+  setBoxUVs(jacketGeo, { right:{x:16,y:36,w:4,h:12}, left:{x:28,y:36,w:4,h:12}, top:{x:20,y:32,w:8,h:4}, bottom:{x:28,y:32,w:8,h:4}, front:{x:20,y:36,w:8,h:12}, back:{x:32,y:36,w:8,h:12} });
+  const jacket=new THREE.Mesh(jacketGeo, makeMat()); jacket.position.copy(body.position); group.add(jacket);
 
-  // --- BRAÇO DIREITO (seu lado direito = -X do boneco) ---
   const rArmGeo=new THREE.BoxGeometry(0.2,0.6,0.2);
-  setBoxUVs(rArmGeo, {
-    right:{x:40,y:20,w:4,h:12}, left:{x:48,y:20,w:4,h:12},
-    top:{x:44,y:16,w:4,h:4}, bottom:{x:48,y:16,w:4,h:4},
-    front:{x:44,y:20,w:4,h:12}, back:{x:52,y:20,w:4,h:12}
-  });
-  const rightArm=new THREE.Mesh(rArmGeo, makeMat()); rightArm.position.set(-0.32,1.0,0); rightArm.castShadow=true; group.add(rightArm);
+  setBoxUVs(rArmGeo, { right:{x:40,y:20,w:4,h:12}, left:{x:48,y:20,w:4,h:12}, top:{x:44,y:16,w:4,h:4}, bottom:{x:48,y:16,w:4,h:4}, front:{x:44,y:20,w:4,h:12}, back:{x:52,y:20,w:4,h:12} });
+  const rightArm=new THREE.Mesh(rArmGeo, makeMat()); rightArm.position.set(-0.32,1.0,0); group.add(rightArm);
 
   const rSleeveGeo=new THREE.BoxGeometry(0.24,0.66,0.24);
-  setBoxUVs(rSleeveGeo, {
-    right:{x:40,y:36,w:4,h:12}, left:{x:48,y:36,w:4,h:12},
-    top:{x:44,y:32,w:4,h:4}, bottom:{x:48,y:32,w:4,h:4},
-    front:{x:44,y:36,w:4,h:12}, back:{x:52,y:36,w:4,h:12}
-  });
-  const rightSleeve=new THREE.Mesh(rSleeveGeo, makeMat()); rightSleeve.position.copy(rightArm.position); rightSleeve.castShadow=true; group.add(rightSleeve);
+  setBoxUVs(rSleeveGeo, { right:{x:40,y:36,w:4,h:12}, left:{x:48,y:36,w:4,h:12}, top:{x:44,y:32,w:4,h:4}, bottom:{x:48,y:32,w:4,h:4}, front:{x:44,y:36,w:4,h:12}, back:{x:52,y:36,w:4,h:12} });
+  const rightSleeve=new THREE.Mesh(rSleeveGeo, makeMat()); rightSleeve.position.copy(rightArm.position); group.add(rightSleeve);
 
-  // --- BRAÇO ESQUERDO ---
   const lArmGeo=new THREE.BoxGeometry(0.2,0.6,0.2);
-  setBoxUVs(lArmGeo, {
-    right:{x:32,y:52,w:4,h:12}, left:{x:40,y:52,w:4,h:12},
-    top:{x:36,y:48,w:4,h:4}, bottom:{x:40,y:48,w:4,h:4},
-    front:{x:36,y:52,w:4,h:12}, back:{x:44,y:52,w:4,h:12}
-  });
-  const leftArm=new THREE.Mesh(lArmGeo, makeMat()); leftArm.position.set(0.32,1.0,0); leftArm.castShadow=true; group.add(leftArm);
+  setBoxUVs(lArmGeo, { right:{x:32,y:52,w:4,h:12}, left:{x:40,y:52,w:4,h:12}, top:{x:36,y:48,w:4,h:4}, bottom:{x:40,y:48,w:4,h:4}, front:{x:36,y:52,w:4,h:12}, back:{x:44,y:52,w:4,h:12} });
+  const leftArm=new THREE.Mesh(lArmGeo, makeMat()); leftArm.position.set(0.32,1.0,0); group.add(leftArm);
 
   const lSleeveGeo=new THREE.BoxGeometry(0.24,0.66,0.24);
-  setBoxUVs(lSleeveGeo, {
-    right:{x:48,y:52,w:4,h:12}, left:{x:56,y:52,w:4,h:12},
-    top:{x:52,y:48,w:4,h:4}, bottom:{x:56,y:48,w:4,h:4},
-    front:{x:52,y:52,w:4,h:12}, back:{x:60,y:52,w:4,h:12}
-  });
-  const leftSleeve=new THREE.Mesh(lSleeveGeo, makeMat()); leftSleeve.position.copy(leftArm.position); leftSleeve.castShadow=true; group.add(leftSleeve);
+  setBoxUVs(lSleeveGeo, { right:{x:48,y:52,w:4,h:12}, left:{x:56,y:52,w:4,h:12}, top:{x:52,y:48,w:4,h:4}, bottom:{x:56,y:48,w:4,h:4}, front:{x:52,y:52,w:4,h:12}, back:{x:60,y:52,w:4,h:12} });
+  const leftSleeve=new THREE.Mesh(lSleeveGeo, makeMat()); leftSleeve.position.copy(leftArm.position); group.add(leftSleeve);
 
-  // --- PERNA DIREITA ---
   const rLegGeo=new THREE.BoxGeometry(0.2,0.6,0.2);
-  setBoxUVs(rLegGeo, {
-    right:{x:0,y:20,w:4,h:12}, left:{x:8,y:20,w:4,h:12},
-    top:{x:4,y:16,w:4,h:4}, bottom:{x:8,y:16,w:4,h:4},
-    front:{x:4,y:20,w:4,h:12}, back:{x:12,y:20,w:4,h:12}
-  });
-  const rightLeg=new THREE.Mesh(rLegGeo, makeMat()); rightLeg.position.set(-0.11,0.4,0); rightLeg.castShadow=true; group.add(rightLeg);
+  setBoxUVs(rLegGeo, { right:{x:0,y:20,w:4,h:12}, left:{x:8,y:20,w:4,h:12}, top:{x:4,y:16,w:4,h:4}, bottom:{x:8,y:16,w:4,h:4}, front:{x:4,y:20,w:4,h:12}, back:{x:12,y:20,w:4,h:12} });
+  const rightLeg=new THREE.Mesh(rLegGeo, makeMat()); rightLeg.position.set(-0.11,0.4,0); group.add(rightLeg);
 
   const rPantsGeo=new THREE.BoxGeometry(0.24,0.66,0.24);
-  setBoxUVs(rPantsGeo, {
-    right:{x:0,y:36,w:4,h:12}, left:{x:8,y:36,w:4,h:12},
-    top:{x:4,y:32,w:4,h:4}, bottom:{x:8,y:32,w:4,h:4},
-    front:{x:4,y:36,w:4,h:12}, back:{x:12,y:36,w:4,h:12}
-  });
-  const rightPants=new THREE.Mesh(rPantsGeo, makeMat()); rightPants.position.copy(rightLeg.position); rightPants.castShadow=true; group.add(rightPants);
+  setBoxUVs(rPantsGeo, { right:{x:0,y:36,w:4,h:12}, left:{x:8,y:36,w:4,h:12}, top:{x:4,y:32,w:4,h:4}, bottom:{x:8,y:32,w:4,h:4}, front:{x:4,y:36,w:4,h:12}, back:{x:12,y:36,w:4,h:12} });
+  const rightPants=new THREE.Mesh(rPantsGeo, makeMat()); rightPants.position.copy(rightLeg.position); group.add(rightPants);
 
-  // --- PERNA ESQUERDA ---
   const lLegGeo=new THREE.BoxGeometry(0.2,0.6,0.2);
-  setBoxUVs(lLegGeo, {
-    right:{x:16,y:52,w:4,h:12}, left:{x:24,y:52,w:4,h:12},
-    top:{x:20,y:48,w:4,h:4}, bottom:{x:24,y:48,w:4,h:4},
-    front:{x:20,y:52,w:4,h:12}, back:{x:28,y:52,w:4,h:12}
-  });
-  const leftLeg=new THREE.Mesh(lLegGeo, makeMat()); leftLeg.position.set(0.11,0.4,0); leftLeg.castShadow=true; group.add(leftLeg);
+  setBoxUVs(lLegGeo, { right:{x:16,y:52,w:4,h:12}, left:{x:24,y:52,w:4,h:12}, top:{x:20,y:48,w:4,h:4}, bottom:{x:24,y:48,w:4,h:4}, front:{x:20,y:52,w:4,h:12}, back:{x:28,y:52,w:4,h:12} });
+  const leftLeg=new THREE.Mesh(lLegGeo, makeMat()); leftLeg.position.set(0.11,0.4,0); group.add(leftLeg);
 
   const lPantsGeo=new THREE.BoxGeometry(0.24,0.66,0.24);
-  setBoxUVs(lPantsGeo, {
-    right:{x:0,y:52,w:4,h:12}, left:{x:8,y:52,w:4,h:12},
-    top:{x:4,y:48,w:4,h:4}, bottom:{x:8,y:48,w:4,h:4},
-    front:{x:4,y:52,w:4,h:12}, back:{x:12,y:52,w:4,h:12}
-  });
-  const leftPants=new THREE.Mesh(lPantsGeo, makeMat()); leftPants.position.copy(leftLeg.position); leftPants.castShadow=true; group.add(leftPants);
+  setBoxUVs(lPantsGeo, { right:{x:0,y:52,w:4,h:12}, left:{x:8,y:52,w:4,h:12}, top:{x:4,y:48,w:4,h:4}, bottom:{x:8,y:48,w:4,h:4}, front:{x:4,y:52,w:4,h:12}, back:{x:12,y:52,w:4,h:12} });
+  const leftPants=new THREE.Mesh(lPantsGeo, makeMat()); leftPants.position.copy(leftLeg.position); group.add(leftPants);
 
-  // guarda referencias pra animação e troca de skin
-  const baseMat = makeMat();
-  baseMat.map = skinTex;
-  group.userData.material = baseMat;
-  group.userData.head = head;
-  group.userData.body = body;
-  group.userData.leftArm = leftArm;
-  group.userData.rightArm = rightArm;
-  group.userData.leftLeg = leftLeg;
-  group.userData.rightLeg = rightLeg;
-  group.userData.leftArmSleeve = leftSleeve;
-  group.userData.rightArmSleeve = rightSleeve;
-  group.userData.leftLegPants = leftPants;
-  group.userData.rightLegPants = rightPants;
-  group.userData.jacket = jacket;
-  group.userData.hat = hat;
-
+  group.userData.material = makeMat(); group.userData.material.map = skinTex;
+  group.userData.head=head; group.userData.body=body;
+  group.userData.leftArm=leftArm; group.userData.rightArm=rightArm;
+  group.userData.leftLeg=leftLeg; group.userData.rightLeg=rightLeg;
+  group.userData.leftArmSleeve=leftSleeve; group.userData.rightArmSleeve=rightSleeve;
+  group.userData.leftLegPants=leftPants; group.userData.rightLegPants=rightPants;
   return group;
 }
 
+// LOADER SEPARADO - NÃO USA O LOADING MANAGER PRA NÃO TRAVAR O INICIO
 const SPRITE_BASE = 'assets/sprites/skins/';
-const textureLoader = new THREE.TextureLoader();
+const skinTextureLoader = new THREE.TextureLoader(); // SEM loadingManager!
 
 function applyTextureToCharacter(characterGroup, newTex){
   newTex.flipY=false;
@@ -674,22 +576,16 @@ function applyTextureToCharacter(characterGroup, newTex){
 }
 
 function applyRealSkinIfAvailable(characterGroup, fileName) {
-  textureLoader.load(
+  skinTextureLoader.load(
     SPRITE_BASE + fileName,
-    (tex) => {
-      applyTextureToCharacter(characterGroup, tex);
-      console.log('[skin ok]', fileName);
-    },
+    (tex) => { applyTextureToCharacter(characterGroup, tex); console.log('[skin ok]', fileName); },
     undefined,
-    () => { console.log('[skin fallback]', fileName); }
+    () => { console.log('[skin fallback mantido]', fileName); }
   );
 }
 
-// SKINS
 const skinSofiaTropical = createMinecraftSkin('sofia_tropical');
 const skinSofiaPrincess = createMinecraftSkin('sofia_princess');
-const skinLucas = createMinecraftSkin('lucas');
-const skinLucas2 = createMinecraftSkin('lucas_formal');
 
 const sofiaTropical = createMinecraftCharacter(skinSofiaTropical);
 const sofiaPrincess = createMinecraftCharacter(skinSofiaPrincess);
@@ -709,7 +605,7 @@ blobShadow.position.set(0,0.02,4);
 world.add(blobShadow);
 
 /* ============================================================
-   SUPER PODER - EFEITO DE FLORES / PÉTALAS
+   SUPER PODER
    ============================================================ */
 const flowerPowerGroup = new THREE.Group();
 world.add(flowerPowerGroup);
@@ -777,8 +673,6 @@ function triggerFlowerBurst() {
   flowerPowerCooldown = 0.5;
   setPlayerAction('attack', 650);
   toast('🌸 Rajada de flores!');
-  if (!state.vineCleared && player.pos.distanceTo(new THREE.Vector3(0, 0, -5.5)) < 4.2)) {
-  }
   if (!state.vineCleared && player.pos.distanceTo(new THREE.Vector3(0, 0, -5.5)) < 4.2) {
     setTimeout(() => {
       vineGroup.children.forEach((c) => { c.visible = false; });
@@ -850,7 +744,7 @@ eleBoxShadow.position.set(eleGroup.position.x, 0.02, eleGroup.position.z);
 world.add(eleBoxShadow);
 
 /* ============================================================
-   INTERACTABLE OBJECTS - INTACTO
+   INTERACTABLES
    ============================================================ */
 function floatBob(mesh, speed = 2, amp = 0.12) {
   mesh.userData._bobBase = mesh.position.y;
@@ -1033,7 +927,7 @@ function toast(msg) {
 }
 
 /* ============================================================
-   DIALOGUE SYSTEM
+   DIALOGUE
    ============================================================ */
 let dialogueQueue = [];
 let dialogueActive = false;
@@ -1103,7 +997,7 @@ $('giftCloseBtn').addEventListener('click', () => {
 });
 
 /* ============================================================
-   TRANSFORMATION CUTSCENE
+   TRANSFORMATION
    ============================================================ */
 function playTransformationCutscene() {
   state.transformed = true;
@@ -1193,6 +1087,7 @@ window.addEventListener('keyup', (e) => { keysDown[e.key.toLowerCase()] = false;
 let joyVec = { x: 0, y: 0 };
 (function setupJoystick() {
   const zone = $('joystickZone'), thumb = $('joystickThumb');
+  if(!zone || !thumb) return;
   let active = false, startX = 0, startY = 0;
   const maxR = 40;
   function handleMove(clientX, clientY) {
@@ -1221,7 +1116,8 @@ let joyVec = { x: 0, y: 0 };
     thumb.style.left = '33px'; thumb.style.top = '33px';
   });
 })();
-$('actionBtn').addEventListener('click', () => tryInteract());
+const actionBtnEl = $('actionBtn');
+if(actionBtnEl) actionBtnEl.addEventListener('click', () => tryInteract());
 
 let nearestInteractable = null;
 function tryInteract() {
@@ -1230,7 +1126,7 @@ function tryInteract() {
 }
 
 /* ============================================================
-   MOVEMENT / COLLISION
+   MOVEMENT
    ============================================================ */
 const moveDir = new THREE.Vector3();
 const camForward = new THREE.Vector3();
@@ -1284,22 +1180,10 @@ function updatePlayer(dt) {
     const swing = Math.sin(player.animTimer) * 0.6;
     const mesh = player.currentMesh;
     if (mesh) {
-      if(mesh.userData.leftLeg) {
-        mesh.userData.leftLeg.rotation.x = swing;
-        if(mesh.userData.leftLegPants) mesh.userData.leftLegPants.rotation.x = swing;
-      }
-      if(mesh.userData.rightLeg){
-        mesh.userData.rightLeg.rotation.x = -swing;
-        if(mesh.userData.rightLegPants) mesh.userData.rightLegPants.rotation.x = -swing;
-      }
-      if(mesh.userData.leftArm){
-        mesh.userData.leftArm.rotation.x = -swing * 0.4;
-        if(mesh.userData.leftArmSleeve) mesh.userData.leftArmSleeve.rotation.x = -swing * 0.4;
-      }
-      if(mesh.userData.rightArm){
-        mesh.userData.rightArm.rotation.x = swing * 0.4;
-        if(mesh.userData.rightArmSleeve) mesh.userData.rightArmSleeve.rotation.x = swing * 0.4;
-      }
+      if(mesh.userData.leftLeg){ mesh.userData.leftLeg.rotation.x = swing; if(mesh.userData.leftLegPants) mesh.userData.leftLegPants.rotation.x = swing; }
+      if(mesh.userData.rightLeg){ mesh.userData.rightLeg.rotation.x = -swing; if(mesh.userData.rightLegPants) mesh.userData.rightLegPants.rotation.x = -swing; }
+      if(mesh.userData.leftArm){ mesh.userData.leftArm.rotation.x = -swing * 0.4; if(mesh.userData.leftArmSleeve) mesh.userData.leftArmSleeve.rotation.x = -swing * 0.4; }
+      if(mesh.userData.rightArm){ mesh.userData.rightArm.rotation.x = swing * 0.4; if(mesh.userData.rightArmSleeve) mesh.userData.rightArmSleeve.rotation.x = swing * 0.4; }
     }
   }
 
@@ -1366,7 +1250,6 @@ function toggleAmbientMusic() {
   const notes = [261.6, 329.6, 392.0, 440.0, 523.3, 392.0, 329.6, 293.7];
   const noteLen = 0.85;
   const bassGain = ctx.createGain(); bassGain.gain.value = 0.09; bassGain.connect(audioState.master);
-  const leadGain = ctx.createGain(); leadGain.gain.value = 0.06; leadGain.connect(audioState.master);
   let step = 0;
   function scheduleLoop() {
     if (!audioState.playing) return;
@@ -1382,12 +1265,15 @@ function toggleAmbientMusic() {
   }
   scheduleLoop();
 }
-$('soundToggle').addEventListener('click', () => {
-  ensureAudio();
-  audioState.muted = !audioState.muted;
-  audioState.master.gain.value = audioState.muted ? 0 : 0.5;
-  $('soundToggle').textContent = audioState.muted ? '🔇' : '🔈';
-});
+const soundToggleEl = $('soundToggle');
+if(soundToggleEl){
+  soundToggleEl.addEventListener('click', () => {
+    ensureAudio();
+    audioState.muted = !audioState.muted;
+    audioState.master.gain.value = audioState.muted ? 0 : 0.5;
+    $('soundToggle').textContent = audioState.muted ? '🔇' : '🔈';
+  });
+}
 
 /* ============================================================
    CONTROLES ADAPTATIVOS
@@ -1420,10 +1306,16 @@ $('soundToggle').addEventListener('click', () => {
       <div class="mc-btn" id="mcInteractBtn" aria-label="Interagir">✋</div>
     `;
     document.body.appendChild(wrap);
-    $('flowerBtn').addEventListener('touchstart', (e) => { e.preventDefault(); triggerFlowerBurst(); }, { passive: false });
-    $('flowerBtn').addEventListener('click', () => triggerFlowerBurst());
-    $('mcInteractBtn').addEventListener('touchstart', (e) => { e.preventDefault(); tryInteract(); }, { passive: false });
-    $('mcInteractBtn').addEventListener('click', () => tryInteract());
+    const flowerBtn = $('flowerBtn');
+    const mcInteractBtn = $('mcInteractBtn');
+    if(flowerBtn){
+      flowerBtn.addEventListener('touchstart', (e) => { e.preventDefault(); triggerFlowerBurst(); }, { passive: false });
+      flowerBtn.addEventListener('click', () => triggerFlowerBurst());
+    }
+    if(mcInteractBtn){
+      mcInteractBtn.addEventListener('touchstart', (e) => { e.preventDefault(); tryInteract(); }, { passive: false });
+      mcInteractBtn.addEventListener('click', () => tryInteract());
+    }
     const oldActionBtn = $('actionBtn');
     if (oldActionBtn) oldActionBtn.style.display = 'none';
   } else {
@@ -1435,27 +1327,36 @@ $('soundToggle').addEventListener('click', () => {
 })();
 
 /* ============================================================
-   TITLE / LOADING FLOW
+   TITLE / LOADING - GARANTIDO
    ============================================================ */
 const loadingManager = new THREE.LoadingManager();
-loadingManager.onProgress = (u, loaded, total) => { const el=$('loadbarFill'); if(el) el.style.width = (loaded / total * 100) + '%'; };
-loadingManager.onLoad = () => {
-  $('loading').classList.add('hidden');
-  $('titleScreen').classList.remove('hidden');
+loadingManager.onProgress = (url, loaded, total) => {
+  const el=$('loadbarFill'); if(el && total>0) el.style.width = (loaded / total * 100) + '%';
 };
+loadingManager.onLoad = () => {
+  const l=$('loading'); const t=$('titleScreen');
+  if(l) l.classList.add('hidden');
+  if(t) t.classList.remove('hidden');
+};
+
+// FALLBACK GARANTIDO - mesmo se der erro, sai do loading em 1.5s
 setTimeout(() => {
   const loadEl=$('loading'); const titleEl=$('titleScreen');
   if (loadEl && !loadEl.classList.contains('hidden')) {
     loadEl.classList.add('hidden');
     if(titleEl) titleEl.classList.remove('hidden');
+    const bar=$('loadbarFill'); if(bar) bar.style.width='100%';
+    console.log('[loading] fallback forçou saída');
   }
-  const bar=$('loadbarFill'); if(bar) bar.style.width='100%';
-}, 1200);
+}, 1500);
 
-$('startBtn').addEventListener('click', () => {
-  $('titleScreen').classList.add('hidden');
-  ensureAudio();
-});
+const startBtnEl = $('startBtn');
+if(startBtnEl){
+  startBtnEl.addEventListener('click', () => {
+    const ts=$('titleScreen'); if(ts) ts.classList.add('hidden');
+    ensureAudio();
+  });
+}
 const howToBtnEl = $('howToBtn');
 if (howToBtnEl) {
   howToBtnEl.addEventListener('click', () => {
